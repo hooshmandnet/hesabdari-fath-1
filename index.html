@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سامانه حسابداری صندوق فتح</title>
+<style>
+:root{
+  --bg:#f1f5f9; --card:#fff; --line:#e2e8f0; --text:#0f172a; --muted:#64748b;
+  --primary:#0f766e; --primary-d:#115e59; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,'Segoe UI',sans-serif;font-size:14px;direction:rtl;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0}
+button{font-family:inherit}
+
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,var(--primary,#0f766e) 0%,#0f172a 100%)}
+.auth-card{background:#fff;border-radius:18px;padding:26px;width:min(430px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.auth-card h1{font-size:18px;text-align:center;margin:8px 0 4px}
+.logo{font-size:42px;text-align:center;line-height:1}
+.muted{color:var(--muted);font-size:13px}
+.auth-card .muted{text-align:center;margin:0 0 18px}
+.role-grid{display:grid;gap:10px}
+.role-btn{display:flex;align-items:center;gap:10px;justify-content:center;padding:14px;border:1px solid var(--line);
+  border-radius:12px;background:#f8fafc;font-size:15px;cursor:pointer;transition:.15s}
+.role-btn:hover{background:#ecfeff;border-color:var(--primary);transform:translateY(-1px)}
+.role-btn span{font-size:20px}
+.hint{font-size:11.5px;color:var(--muted);text-align:center;margin:14px 0 0;line-height:1.9}
+
+input,textarea,select{font-family:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);
+  border-radius:9px;width:100%;background:#fff;color:var(--text);margin-top:5px}
+input:focus,textarea:focus,select:focus{outline:2px solid #99f6e4;border-color:var(--primary)}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+
+.btn{padding:10px 18px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:#e2e8f0;color:#0f172a;font-size:14px;min-height:40px}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-d)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+.btn.block{width:100%;margin-top:8px}
+.mini{padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:#f8fafc;cursor:pointer;font-size:12px;margin:2px 1px;min-height:32px}
+.mini:hover{background:#f1f5f9}
+.mini.danger{color:var(--err);border-color:#fecaca;background:#fef2f2}
+.mini.ok{color:#fff;background:var(--ok);border-color:var(--ok)}
+.mini.warn{color:#fff;background:var(--warn);border-color:var(--warn)}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--primary);color:#fff;transition:background .25s}
+.topbar .brand{font-weight:bold;font-size:15px;white-space:nowrap}
+.topbar .who{flex:1;font-size:13px;opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45);flex-shrink:0}
+.menu-btn{padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer;font-size:14px;min-height:40px;flex-shrink:0;display:flex;align-items:center;gap:6px}
+.menu-btn:hover{background:rgba(255,255,255,.14)}
+
+.tabs{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#f8fafc;cursor:pointer;
+  white-space:nowrap;display:flex;gap:6px;align-items:center;font-size:13px;flex-shrink:0;transition:.15s}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.badge{background:var(--err);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
+.tab.active .badge{background:#fff;color:var(--primary)}
+
+.tabs-groups{display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.tabs-group{display:flex;align-items:center;gap:8px}
+.tabs-group-label{font-size:11px;color:var(--muted);background:#f1f5f9;padding:5px 10px;border-radius:7px;white-space:nowrap;flex-shrink:0;font-weight:bold}
+.tabs-row{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:1;padding:2px 0}
+
+.content{padding:16px;max-width:1200px;margin:0 auto;padding-bottom:90px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .label{display:block;font-size:12px;color:var(--muted)}
+.stat .value{display:block;font-size:19px;font-weight:bold;margin-top:6px;direction:ltr;text-align:right}
+.stat .value.warn{color:var(--warn);font-size:14px}
+
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f8fafc;color:var(--muted);font-weight:normal;font-size:12px}
+td.num,th.num{text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+td.desc{white-space:normal;min-width:140px}
+tr.total td{font-weight:bold;background:#f0fdfa;border-top:2px solid #99f6e4}
+.cell{padding:6px 8px;font-size:13px;margin:0}
+.amt-sub{display:block;font-size:11px;color:var(--muted);font-weight:normal;direction:rtl;text-align:center;margin-top:2px}
+
+.st{font-size:11px;padding:2px 8px;border-radius:99px;display:inline-block}
+.st.pending{background:#fef3c7;color:#92400e}
+.st.approved{background:#dcfce7;color:#166534}
+.st.rejected{background:#fee2e2;color:#991b1b}
+.st.overdue{background:#fee2e2;color:#991b1b}
+.flash{padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;line-height:1.9}
+.flash.ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.flash.error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.flash.info{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fafafa}
+.note-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;flex-wrap:wrap}
+.note-head .muted{flex:1}
+.note-body{font-size:13px;line-height:1.8;white-space:pre-wrap}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:22px}
+.row-flex{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row-flex > *{flex:1;min-width:150px}
+
+.inst-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:8px;max-height:340px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:9px;background:#f8fafc}
+.inst-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12.5px;background:#fff;margin:0;font-weight:normal;color:var(--text)}
+.inst-item input{width:auto;margin:0}
+.inst-item:hover{background:#f1f5f9}
+.inst-item.disabled{opacity:.5;cursor:not-allowed;background:#f8f8f8}
+.inst-item.checked{background:#ccfbf1;border-color:var(--primary)}
+
+.fab{position:fixed;bottom:20px;left:20px;width:56px;height:56px;border-radius:50%;border:none;
+  background:var(--primary);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:100;
+  display:grid;place-items:center;transition:.15s}
+.fab:hover{background:var(--primary-d);transform:scale(1.05)}
+
+.calc-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:200;padding:16px}
+.calc{background:#fff;border-radius:18px;width:min(340px,100%);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.calc-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--primary);color:#fff;font-size:14px}
+.calc-screen{background:#0f172a;color:#fff;padding:14px 16px;direction:ltr;text-align:right;min-height:74px}
+.calc-expr{font-size:12px;color:#94a3b8;min-height:16px;font-family:monospace}
+.calc-display{font-size:28px;font-weight:bold;word-break:break-all;font-family:monospace}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;direction:ltr}
+.ck{padding:14px 0;border-radius:10px;border:1px solid var(--line);background:#f8fafc;font-size:17px;cursor:pointer;font-family:inherit;font-weight:bold}
+.ck:hover{background:#f1f5f9}
+.ck.op{background:#e0f2fe;color:#0369a1}
+.ck.eq{background:var(--primary);color:#fff}
+.ck.wide{grid-column:span 2}
+
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.65);z-index:300;display:grid;place-items:center;padding:16px}
+.modal-box{background:#fff;border-radius:14px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;max-height:92vh;display:flex;flex-direction:column}
+.modal-head{padding:14px 16px;background:var(--primary);color:#fff;font-size:14px;font-weight:bold}
+.modal-body{padding:16px;font-size:14px;overflow-y:auto}
+.modal-body textarea{width:100%;margin-top:8px;font-size:14px;resize:vertical}
+.modal-error{color:var(--err);font-size:12px;margin-top:6px;min-height:16px}
+.modal-foot{padding:0 16px 16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+.menu-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:250;display:flex}
+.menu-panel{position:absolute;top:0;right:0;bottom:0;width:min(300px,85%);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.3);animation:slideIn .22s ease;display:flex;flex-direction:column;overflow-y:auto}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.menu-head{padding:16px;background:var(--primary);color:#fff;font-weight:bold;font-size:15px;display:flex;align-items:center;gap:8px}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:15px 16px;border:none;background:#fff;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;text-align:right;color:var(--text);font-family:inherit;transition:.12s}
+.menu-item:hover{background:#f8fafc}
+.menu-item.danger{color:var(--err)}
+.menu-item .ic{font-size:18px}
+
+.color-palette{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;justify-content:center}
+.color-swatch{width:46px;height:46px;border-radius:12px;border:3px solid transparent;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:20px;transition:.15s;font-family:inherit}
+.color-swatch:hover{transform:scale(1.1)}
+.color-swatch.selected{border-color:#0f172a;box-shadow:0 0 0 2px #fff inset}
+.font-controls{display:flex;align-items:center;gap:16px;margin-top:10px;justify-content:center}
+.font-btn{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#f8fafc;font-size:22px;font-weight:bold;cursor:pointer;color:var(--text);font-family:inherit}
+.font-btn:hover{background:#f1f5f9}
+.font-size-display{font-size:16px;font-weight:bold;min-width:70px;text-align:center;direction:ltr}
+
+@media (max-width:640px){
+  body { font-size: 15px; }
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .topbar .brand { font-size: 11px; }
+  .topbar .who { font-size: 11px; }
+  .content { padding: 12px; padding-bottom: 90px; }
+  input, textarea, select { font-size: 16px; padding: 10px 12px; }
+  .btn { padding: 11px 16px; font-size: 14px; min-height: 44px; }
+  .mini { padding: 7px 12px; font-size: 12px; min-height: 36px; }
+  .card { padding: 14px; }
+  .stat { padding: 12px; }
+  .stat .value { font-size: 16px; }
+  table { font-size: 12px; }
+  th, td { padding: 8px 6px; }
+  .tab { padding: 10px 14px; font-size: 13px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .row-flex > * { min-width: 100%; }
+  .fab { width: 52px; height: 52px; font-size: 24px; bottom: 16px; left: 16px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .inst-grid { grid-template-columns: 1fr; }
+  .tabs-group-label { font-size: 10px; padding: 4px 8px; }
+  .menu-btn { padding: 7px 10px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="calc-root"></div>
+<div id="modal-root"></div>
+<div id="menu-root"></div>
+
+<script>
+/* ============================================================
+   تاریخ شمسی
+   ============================================================ */
+function _div(a,b){return Math.trunc(a/b);}
+function _mod(a,b){return a-Math.trunc(a/b)*b;}
+function _jalCal(jy){
+  const breaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+  const bl=breaks.length, gy=jy+621;
+  let leapJ=-14, jp=breaks[0], jm, jump=0, leap, leapG, march, n, i;
+  if(jy<jp||jy>=breaks[bl-1]) throw new Error('year');
+  for(i=1;i<bl;i++){
+    jm=breaks[i]; jump=jm-jp;
+    if(jy<jm) break;
+    leapJ=leapJ+_div(jump,33)*8+_div(_mod(jump,33),4);
+    jp=jm;
+  }
+  n=jy-jp;
+  leapJ=leapJ+_div(n,33)*8+_div(_mod(n,33)+3,4);
+  if(_mod(jump,33)===4 && jump-n===4) leapJ+=1;
+  leapG=_div(gy,4)-_div((_div(gy,100)+1)*3,4)-150;
+  march=20+leapJ-leapG;
+  if(jump-n<6) n=n-jump+_div(jump+4,33)*33;
+  leap=_mod(_mod(n+1,33)-1,4);
+  if(leap===-1) leap=4;
+  return {leap,gy,march};
+}
+function _g2d(gy,gm,gd){
+  let d=_div((gy+_div(gm-8,6)+100100)*1461,4)+_div(153*_mod(gm+9,12)+2,5)+gd-34840408;
+  d=d-_div(_div(gy+100100+_div(gm-8,6),100)*3,4)+752;
+  return d;
+}
+function _d2g(jdn){
+  let j=4*jdn+139361631;
+  j=j+_div(_div(4*jdn+183187720,146097)*3,4)*4-3908;
+  const i=_div(_mod(j,1461),4)*5+308;
+  const gd=_div(_mod(i,153),5)+1;
+  const gm=_mod(_div(i,153),12)+1;
+  const gy=_div(j,1461)-100100+_div(8-gm,6);
+  return {gy,gm,gd};
+}
+function _j2d(jy,jm,jd){
+  const r=_jalCal(jy);
+  return _g2d(r.gy,3,r.march)+(jm-1)*31-_div(jm,7)*(jm-7)+jd-1;
+}
+function _d2j(jdn){
+  const gy=_d2g(jdn).gy;
+  let jy=gy-621;
+  const r=_jalCal(jy), jdn1f=_g2d(gy,3,r.march);
+  let k=jdn-jdn1f, jm, jd;
+  if(k>=0){
+    if(k<=185){ jm=1+_div(k,31); jd=_mod(k,31)+1; return {jy,jm,jd}; }
+    k-=186;
+  } else {
+    jy-=1; k+=179;
+    if(r.leap===1) k+=1;
+  }
+  jm=7+_div(k,30); jd=_mod(k,30)+1;
+  return {jy,jm,jd};
+}
+function toJalaali(gy,gm,gd){ return _d2j(_g2d(gy,gm,gd)); }
+function todayJ(){ const d=new Date(); return toJalaali(d.getFullYear(),d.getMonth()+1,d.getDate()); }
+function jStr(j){ return toFa(`${j.jy}/${String(j.jm).padStart(2,'0')}/${String(j.jd).padStart(2,'0')}`); }
+function parseJ(s){
+  const m=toEn(String(s).trim()).match(/^(\d{3,4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+  if(!m) return null;
+  const jy=+m[1], jm=+m[2], jd=+m[3];
+  if(jy<1300||jy>1500||jm<1||jm>12||jd<1||jd>31) return null;
+  try{
+    const g=_d2g(_j2d(jy,jm,jd));
+    const b=toJalaali(g.gy,g.gm,g.gd);
+    if(b.jy!==jy||b.jm!==jm||b.jd!==jd) return null;
+  }catch(e){ return null; }
+  return {jy,jm,jd};
+}
+function addMonthsJ(j, months){
+  let total = j.jy*12 + (j.jm-1) + months;
+  let ny = Math.floor(total/12), nm = total%12 + 1;
+  for(let d = j.jd; d >= 1; d--){
+    try{
+      const jdn = _j2d(ny, nm, d);
+      const g = _d2g(jdn);
+      const back = toJalaali(g.gy, g.gm, g.gd);
+      if(back.jy===ny && back.jm===nm && back.jd===d) return {jy:ny, jm:nm, jd:d};
+    }catch(e){}
+  }
+  return {jy:ny, jm:nm, jd:1};
+}
+
+/* ============================================================
+   کمکی‌ها
+   ============================================================ */
+const FA='۰۱۲۳۴۵۶۷۸۹';
+const toFa = s => String(s).replace(/\d/g, d => FA[+d]);
+const toEn = s => String(s).replace(/[۰-۹]/g, d=>FA.indexOf(d)).replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const money = n => toFa(Math.round(Number(n)||0).toLocaleString('en-US'));
+const parseMoney = s => Number(toEn(s).replace(/[^\d]/g,''))||0;
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum = arr => arr.reduce((a,b)=>a+(Number(b.amount)||0),0);
+const byDateDesc = (a,b)=> (b.jy-a.jy)||(b.jm-a.jm)||(b.jd-a.jd)||((b.createdAt||0)-(a.createdAt||0));
+let _uidc = Date.now();
+const uid = p => p + (_uidc++).toString(36) + Math.random().toString(36).slice(2,5);
+
+function numToWords(n){
+  n = Math.floor(Math.abs(Number(n)||0));
+  if(n===0) return 'صفر';
+  const ones = ['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'];
+  const teens = ['ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+  const tens = ['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+  const hundreds = ['','یکصد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+  const scales = ['','هزار','میلیون','میلیارد','تریلیون'];
+  function threeDigit(num){
+    const parts = [];
+    const h = Math.floor(num/100);
+    if(h>0) parts.push(hundreds[h]);
+    const rem = num%100;
+    if(rem>=10 && rem<20){ parts.push(teens[rem-10]); }
+    else {
+      const t = Math.floor(rem/10), o = rem%10;
+      if(t>0) parts.push(tens[t]);
+      if(o>0) parts.push(ones[o]);
+    }
+    return parts.join(' و ');
+  }
+  const groups = [];
+  let temp = n;
+  while(temp>0){ groups.push(temp%1000); temp = Math.floor(temp/1000); }
+  const result = [];
+  for(let i=groups.length-1; i>=0; i--){
+    if(groups[i]===0) continue;
+    let g = threeDigit(groups[i]);
+    if(scales[i]) g += ' ' + scales[i];
+    result.push(g);
+  }
+  return result.join(' و ');
+}
+const rialWords = rial => `معادل ${numToWords(Math.round((Number(rial)||0)/10))} تومان`;
+const amtMsg = rial => `${money(rial)} ریال (${rialWords(rial)})`;
+
+function fmtMoney(el){
+  const raw = toEn(el.value).replace(/[^\d]/g,'');
+  if(!raw){ el.value=''; return; }
+  el.value = toFa(Number(raw).toLocaleString('en-US'));
+  el.style.direction='ltr'; el.style.textAlign='left';
+}
+
+function validateInstallments(rawStr){
+  const s = toEn(String(rawStr==null?'':rawStr)).trim();
+  if(!s) return { ok:false, msg:'تعداد اقساط را وارد کنید' };
+  if(/[^\d]/.test(s)) return { ok:false, msg:'تعداد اقساط باید عدد صحیح (بدون اعشار یا حرف) بین ۱ تا ۶۰ باشد' };
+  const n = parseInt(s, 10);
+  if(!Number.isFinite(n) || n < 1 || n > 60) return { ok:false, msg:'تعداد اقساط باید بین ۱ تا ۶۰ باشد' };
+  return { ok:true, value:n };
+}
+
+function getDepositInstallmentNos(d){
+  if (d && d.installmentNos && Array.isArray(d.installmentNos)) return d.installmentNos;
+  if (d && d.installmentNo) return [d.installmentNo];
+  return [];
+}
+function nosToText(nos){
+  if (!nos || !nos.length) return '—';
+  return nos.map(toFa).join('، ');
+}
+function loanTotalPaid(l){
+  return db.deposits
+    .filter(d => d.loanId === l.id && d.status === 'approved')
+    .reduce((a, d) => a + (Number(d.amount)||0), 0);
+}
+function loanTotalPending(l){
+  return db.deposits
+    .filter(d => d.loanId === l.id && d.status === 'pending')
+    .reduce((a, d) => a + (Number(d.amount)||0), 0);
+}
+function loanRemaining(l){
+  return Math.max(0, (Number(l.amount)||0) - loanTotalPaid(l) - loanTotalPending(l));
+}
+function isLoanFullyPaid(l){
+  const paid = loanTotalPaid(l);
+  return paid >= (Number(l.amount)||0) - 1;
+}
+function paidOrPendingInstallments(loanId){
+  const set = new Set();
+  db.deposits
+    .filter(d => d.loanId === loanId && (d.status === 'pending' || d.status === 'approved'))
+    .forEach(d => getDepositInstallmentNos(d).forEach(n => set.add(n)));
+  return set;
+}
+function hasBlockingLoanOfType(sid, type, excludeId){
+  return db.loans.some(l =>
+    l.sid === sid &&
+    l.type === type &&
+    l.id !== excludeId &&
+    (l.status === 'pending' || (l.status === 'approved' && !l.settled))
+  );
+}
+
+/* ============================================================
+   تم و سفارشی‌سازی
+   ============================================================ */
+const COLORS = {
+  teal:   {name:'سبز',    primary:'#0f766e', dark:'#115e59'},
+  blue:   {name:'آبی',    primary:'#1d4ed8', dark:'#1e3a8a'},
+  purple: {name:'بنفش',   primary:'#7c3aed', dark:'#5b21b6'},
+  orange: {name:'نارنجی', primary:'#c2410c', dark:'#9a3412'},
+  rose:   {name:'زرشکی',  primary:'#be123c', dark:'#881337'}
+};
+const ROLE_DEFAULT_COLOR = { manager:'blue', accountant:'teal', shareholder:'purple' };
+const CKEY = 'sh_custom_v1';
+let customization = (function(){
+  try{ const r = localStorage.getItem(CKEY); if(r){ const c=JSON.parse(r); return {colorKey:c.colorKey||null, scale:Number(c.scale)||1}; } }catch(e){}
+  return {colorKey:null, scale:1};
+})();
+function saveCustomization(){ try{ localStorage.setItem(CKEY, JSON.stringify(customization)); }catch(e){} }
+function applyTheme(){
+  const roleKey = session ? (ROLE_DEFAULT_COLOR[session.role] || 'teal') : 'teal';
+  const key = customization.colorKey || roleKey;
+  const col = COLORS[key] || COLORS.teal;
+  document.documentElement.style.setProperty('--primary', col.primary);
+  document.documentElement.style.setProperty('--primary-d', col.dark);
+  document.body.style.zoom = customization.scale || 1;
+}
+function selectColor(key){
+  customization.colorKey = key;
+  saveCustomization();
+  applyTheme();
+  renderModal();
+}
+function changeFontSize(delta){
+  const steps = [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4];
+  let idx = steps.findIndex(s => Math.abs(s - (customization.scale||1)) < 0.001);
+  if(idx < 0) idx = steps.indexOf(1);
+  idx = Math.max(0, Math.min(steps.length-1, idx + delta));
+  customization.scale = steps[idx];
+  saveCustomization();
+  applyTheme();
+  renderModal();
+}
+
+/* ============================================================
+   مودال
+   ============================================================ */
+let modalState = { open:false, kind:null, title:'', message:'', placeholder:'', onConfirm:null };
+function openReasonModal(title, onConfirm){
+  modalState = { open:true, kind:'reason', title, message:'لطفاً دلیل را وارد کنید:', placeholder:'دلیل...', onConfirm };
+  renderModal();
+}
+function openConfirmModal(title, message, onConfirm){
+  modalState = { open:true, kind:'confirm', title, message, placeholder:'', onConfirm };
+  renderModal();
+}
+function closeModal(){
+  modalState = { open:false, kind:null, onConfirm:null };
+  renderModal();
+}
+function confirmModal(){
+  if(modalState.kind === 'reason'){
+    const el = document.getElementById('modal-reason-input');
+    const err = document.getElementById('modal-error');
+    const val = (el.value||'').trim();
+    if(!val){
+      if(err) err.textContent = 'لطفاً دلیل را وارد کنید';
+      if(el) el.focus();
+      return;
+    }
+    const cb = modalState.onConfirm;
+    modalState = { open:false, kind:null, onConfirm:null };
+    renderModal();
+    if(cb) cb(val);
+  } else if(modalState.kind === 'confirm'){
+    const cb = modalState.onConfirm;
+    modalState = { open:false, kind:null, onConfirm:null };
+    renderModal();
+    if(cb) cb();
+  }
+}
+function renderModal(){
+  const root = document.getElementById('modal-root');
+  if(!root) return;
+  if(!modalState.open){ root.innerHTML=''; return; }
+  const title = modalState.title || '';
+  let bodyHtml = '', footHtml = '';
+  if(modalState.kind === 'reason'){
+    bodyHtml = `<p style="margin:0 0 6px">${esc(modalState.message)}</p>
+      <textarea id="modal-reason-input" rows="4" placeholder="${esc(modalState.placeholder)}"></textarea>
+      <div id="modal-error" class="modal-error"></div>`;
+    footHtml = `<button class="btn ghost" onclick="closeModal()">انصراف</button>
+      <button class="btn primary" onclick="confirmModal()">ارسال پیام</button>`;
+  } else if(modalState.kind === 'confirm'){
+    bodyHtml = `<p style="margin:0;line-height:1.9;white-space:pre-wrap">${esc(modalState.message)}</p>`;
+    footHtml = `<button class="btn ghost" onclick="closeModal()">انصراف</button>
+      <button class="btn primary" onclick="confirmModal()">تایید</button>`;
+  } else if(modalState.kind === 'password'){
+    const u = getCurrentUser();
+    bodyHtml = `<label>نام و نام خانوادگی
+        <input id="pw-name" value="${esc(u?u.name:'')}" autocomplete="off"></label>
+      <label>نام کاربری
+        <input id="pw-user" value="${esc(u?u.username:'')}" autocomplete="off"></label>
+      <label>رمز عبور
+        <input id="pw-pass" value="${esc(u?u.password:'')}" autocomplete="off"></label>
+      <div id="modal-error" class="modal-error"></div>`;
+    footHtml = `<button class="btn ghost" onclick="closeModal()">انصراف</button>
+      <button class="btn primary" onclick="savePasswordModal()">ذخیره</button>`;
+  } else if(modalState.kind === 'customize'){
+    const swatches = Object.entries(COLORS).map(([key,c])=>
+      `<button class="color-swatch ${customization.colorKey===key?'selected':''}" style="background:${c.primary}" title="${c.name}" onclick="selectColor('${key}')">${customization.colorKey===key?'✓':''}</button>`
+    ).join('');
+    bodyHtml = `<div style="margin-bottom:14px">
+        <label style="font-weight:bold;color:var(--text)">رنگ برنامه</label>
+        <div class="color-palette">${swatches}</div>
+        ${customization.colorKey===null?'<p class="muted" style="font-size:11.5px;margin:8px 0 0;text-align:center">پیش‌فرض بر اساس نقش شماست. با انتخاب رنگ، برای همه نقش‌ها اعمال می‌شود.</p>':''}
+      </div>
+      <div>
+        <label style="font-weight:bold;color:var(--text)">اندازه فونت</label>
+        <div class="font-controls">
+          <button class="font-btn" onclick="changeFontSize(-1)">−</button>
+          <span class="font-size-display" id="font-size-display">${toFa(Math.round((customization.scale||1)*100))}٪</span>
+          <button class="font-btn" onclick="changeFontSize(1)">+</button>
+        </div>
+      </div>`;
+    footHtml = `<button class="btn primary" onclick="closeModal()">بستن</button>`;
+  } else if(modalState.kind === 'about'){
+    bodyHtml = `<div style="text-align:center;line-height:2">
+        <div style="font-size:40px">📊</div>
+        <h3 style="margin:8px 0;font-size:16px">سامانه حسابداری صندوق فتح</h3>
+        <p class="muted" style="font-size:13px;margin:0">نسخه ۱.۰</p>
+        <p style="font-size:13px;margin:14px 0 0;line-height:1.9">سامانه مدیریت واریزی سهامداران، درخواست وام، اقساط و گزارش‌گیری.</p>
+      </div>`;
+    footHtml = `<button class="btn primary" onclick="closeModal()">بستن</button>`;
+  }
+  root.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">${esc(title)}</div>
+      <div class="modal-body">${bodyHtml}</div>
+      <div class="modal-foot">${footHtml}</div>
+    </div>
+  </div>`;
+  setTimeout(()=>{ const el=document.getElementById('modal-reason-input'); if(el) el.focus(); }, 50);
+}
+function getCurrentUser(){
+  if(!session) return null;
+  if(session.role==='manager') return db.manager;
+  if(session.role==='accountant') return db.accountant;
+  return db.shareholders.find(s=>s.id===session.id) || null;
+}
+function savePasswordModal(){
+  const u = getCurrentUser();
+  if(!u){ closeModal(); return; }
+  const name = (document.getElementById('pw-name').value||'').trim();
+  const user = (document.getElementById('pw-user').value||'').trim();
+  const pass = (document.getElementById('pw-pass').value||'').trim();
+  const errEl = document.getElementById('modal-error');
+  if(!name || !user || !pass){
+    if(errEl) errEl.textContent = 'لطفاً همه فیلدها را پر کنید';
+    return;
+  }
+  if(session.role === 'shareholder'){
+    if(db.shareholders.some(x=>x.id!==session.id && x.username===user)){
+      if(errEl) errEl.textContent = 'این نام کاربری تکراری است';
+      return;
+    }
+  }
+  u.name = name; u.username = user; u.password = pass;
+  saveDB();
+  closeModal();
+  flash={type:'ok',text:'اطلاعات کاربری ذخیره شد'};
+  render();
+}
+
+/* ============================================================
+   منو
+   ============================================================ */
+let menuOpen = false;
+function openMenu(){ menuOpen = true; renderMenu(); }
+function closeMenu(){ menuOpen = false; renderMenu(); }
+function renderMenu(){
+  const root = document.getElementById('menu-root');
+  if(!root) return;
+  if(!menuOpen){ root.innerHTML = ''; return; }
+  root.innerHTML = `<div class="menu-overlay" onclick="if(event.target===this)closeMenu()">
+    <div class="menu-panel">
+      <div class="menu-head">☰ منو</div>
+      <button class="menu-item" onclick="openPasswordModal()"><span class="ic">🔒</span>تنظیمات رمز</button>
+      <button class="menu-item" onclick="openCustomizeModal()"><span class="ic">🎨</span>سفارشی‌سازی</button>
+      <button class="menu-item" onclick="openAboutModal()"><span class="ic">ℹ️</span>درباره ما</button>
+      <button class="menu-item danger" onclick="logout()"><span class="ic">🚪</span>خروج</button>
+    </div>
+  </div>`;
+}
+function openPasswordModal(){ closeMenu(); modalState={open:true, kind:'password', title:'تنظیمات رمز'}; renderModal(); }
+function openCustomizeModal(){ closeMenu(); modalState={open:true, kind:'customize', title:'سفارشی‌سازی'}; renderModal(); }
+function openAboutModal(){ closeMenu(); modalState={open:true, kind:'about', title:'درباره ما'}; renderModal(); }
+
+/* ============================================================
+   داده‌ها
+   ============================================================ */
+const KEY='sh_deposits_db_v5', SKEY='sh_deposits_session_v5';
+let db, session=null, authRole=null, loginError='', flash=null;
+let flt={year:'all',month:'all'};
+let allFlt={status:'all',sid:'all'};
+let detailSid='';
+let loanDetailSid='';
+let loanFlt={year:'all',month:'all'};
+let noteTarget='all';
+let editingDepositId = null;
+let editingLoanId = null;
+
+const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const LOAN_TYPES = { normal:'عادی', marriage:'ازدواجی', emergency:'اضطراری' };
+
+function defaultDB(){
+  const shareholders=[];
+  for(let i=1;i<=16;i++){
+    shareholders.push({id:'s'+i, name:'سهامدار '+toFa(i), username:'user'+i, password:'1234'});
+  }
+  return {
+    manager:{name:'مدیر', username:'admin', password:'1234'},
+    accountant:{name:'حسابدار', username:'hesabdar', password:'1234'},
+    shareholders,
+    deposits:[], notes:[], messages:[], loans:[]
+  };
+}
+function loadDB(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      if(d && d.shareholders && d.deposits){
+        if(!d.notes) d.notes=[];
+        if(!d.messages) d.messages=[];
+        if(!d.loans) d.loans=[];
+        d.loans.forEach(l => { if(l.settled === undefined) l.settled = false; });
+        d.loans.forEach(l => {
+          if (l.status === 'approved' && l.installmentsList && l.installmentsList.length > 0){
+            const anyPaid = l.installmentsList.some(i => i.paid);
+            if (!anyPaid){
+              const sumInst = l.installmentsList.reduce((a, i) => a + (Number(i.amount)||0), 0);
+              if (sumInst !== Number(l.amount)){
+                const N = l.installmentsList.length;
+                const amount = Number(l.amount);
+                const base = Math.floor(amount / N);
+                let distributed = 0;
+                l.installmentsList.forEach((ins, idx) => {
+                  let amt = base;
+                  if (idx === N - 1) amt = amount - distributed;
+                  distributed += amt;
+                  ins.amount = amt;
+                });
+                l.installmentAmount = base;
+              }
+            }
+          }
+        });
+        return d;
+      }
+    }
+  }catch(e){}
+  return defaultDB();
+}
+function saveDB(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+function saveSession(){ try{ sessionStorage.setItem(SKEY, JSON.stringify(session)); }catch(e){} }
+function loadSession(){ try{ return JSON.parse(sessionStorage.getItem(SKEY)); }catch(e){ return null; } }
+function validSession(s){
+  if(!s||!s.role) return false;
+  if(s.role==='shareholder') return db.shareholders.some(x=>x.id===s.id);
+  return true;
+}
+
+/* ============================================================
+   ابزار نمایش
+   ============================================================ */
+function shName(id){ const s=db.shareholders.find(x=>x.id===id); return s? s.name : '—'; }
+function shBalance(id){ return sum(db.deposits.filter(d=>d.sid===id && d.status==='approved' && !d.loanId)); }
+
+/* ============================================================
+   موجودی قابل تخصیص صندوق
+   ============================================================ */
+function availablePool(){
+  const totalIn = sum(db.deposits.filter(d=>d.status==='approved' && !d.loanId));
+  const totalRepaid = sum(db.deposits.filter(d=>d.status==='approved' && d.loanId));
+  const totalLoans = db.loans.filter(l=>l.status==='approved').reduce((a,l)=>a+(Number(l.amount)||0),0);
+  return totalIn + totalRepaid - totalLoans;
+}
+
+function flashHTML(){ if(!flash) return ''; const h=`<div class="flash ${flash.type}">${esc(flash.text)}</div>`; flash=null; return h; }
+function inPeriod(d){
+  if(flt.year!=='all'  && d.jy!==Number(flt.year))  return false;
+  if(flt.month!=='all' && d.jm!==Number(flt.month)) return false;
+  return true;
+}
+function inLoanPeriod(l){
+  const j = l.approvalDate || l.requestDate;
+  if(loanFlt.year!=='all'  && j.jy!==Number(loanFlt.year))  return false;
+  if(loanFlt.month!=='all' && j.jm!==Number(loanFlt.month)) return false;
+  return true;
+}
+function statusBadge(st){
+  const t={pending:'در انتظار تایید',approved:'تایید شده',rejected:'رد شده'}[st]||st;
+  return `<span class="st ${st}">${t}</span>`;
+}
+function loanTypeLabel(t){ return LOAN_TYPES[t]||t; }
+function loanTypeBadge(t){ return `<span class="st" style="background:#e0f2fe;color:#0369a1">${loanTypeLabel(t)}</span>`; }
+function stat(label, valueHtml, subHtml){
+  return `<div class="stat"><span class="label">${label}</span><span class="value">${valueHtml}</span>${
+    subHtml?`<span class="muted" style="font-size:11px;display:block;margin-top:2px">${subHtml}</span>`:''}</div>`;
+}
+function amtCell(rial){
+  return `${money(rial)} ریال<span class="amt-sub">${rialWords(rial)}</span>`;
+}
+function topbar(){
+  let who='';
+  if(session.role==='manager') who='مدیر: '+db.manager.name;
+  else if(session.role==='accountant') who='حسابدار: '+db.accountant.name;
+  else who='سهامدار: '+shName(session.id);
+  return `<div class="topbar">
+    <div class="brand">📊 سامانه حسابداری صندوق فتح</div>
+    <div class="who">${esc(who)}</div>
+    <button class="menu-btn" onclick="openMenu()" title="منو">☰ منو</button>
+  </div>`;
+}
+function tabsHTML(list, active){
+  return `<nav class="tabs">${list.map(t=>
+    `<button class="tab ${t.id===active?'active':''}" onclick="setTab('${t.id}')">${t.label}${
+      t.badge?`<span class="badge">${toFa(t.badge)}</span>`:''}</button>`).join('')}</nav>`;
+}
+function tabsGroupedHTML(groups, active){
+  return `<nav class="tabs-groups">${groups.map(g=>
+    `<div class="tabs-group">
+      <span class="tabs-group-label">${g.label}</span>
+      <div class="tabs-row">${g.tabs.map(t=>
+        `<button class="tab ${t.id===active?'active':''}" onclick="setTab('${t.id}')">${t.label}${
+          t.badge?`<span class="badge">${toFa(t.badge)}</span>`:''}</button>`).join('')}
+      </div>
+    </div>`).join('')}</nav>`;
+}
+function shell(tabsOrGroups, active, body){
+  const isGroups = Array.isArray(tabsOrGroups) && tabsOrGroups.length && tabsOrGroups[0].tabs;
+  const tabsHtml = isGroups ? tabsGroupedHTML(tabsOrGroups, active) : tabsHTML(tabsOrGroups, active);
+  return `<div>${topbar()}${tabsHtml}<main class="content">${flashHTML()}${body}</main>
+    <button class="fab" onclick="openCalc()" title="ماشین حساب">🧮</button></div>`;
+}
+
+/* ============================================================
+   پیام‌ها
+   ============================================================ */
+function addMessage(sid, text){
+  const t=todayJ();
+  db.messages.push({id:uid('m'), sid, text, jy:t.jy, jm:t.jm, jd:t.jd, at:Date.now(), read:false});
+  saveDB();
+}
+function unreadCount(sid){ return db.messages.filter(m=>m.sid===sid && !m.read).length; }
+function markMessagesRead(sid){
+  let ch=false;
+  db.messages.forEach(m=>{ if(m.sid===sid && !m.read){ m.read=true; ch=true; } });
+  if(ch) saveDB();
+}
+
+/* ============================================================
+   اقساط وام
+   ============================================================ */
+function initInstallments(loan, firstDate){
+  loan.installmentsList = [];
+  const N = loan.installments;
+  const amount = Number(loan.amount);
+  const base = Math.floor(amount / N);
+  let distributed = 0;
+  for (let i = 0; i < N; i++){
+    let amt = base;
+    if (i === N - 1) amt = amount - distributed;
+    distributed += amt;
+    loan.installmentsList.push({
+      no: i+1,
+      due: addMonthsJ(firstDate, i),
+      amount: amt,
+      paid: false, paidAt: null, depositId: null, remindedAt: null
+    });
+  }
+  loan.installmentAmount = base;
+}
+function ensureInstallments(l){
+  if(l.status!=='approved') return;
+  if(l.installmentsList && l.installmentsList.length>0) return;
+  if(!l.firstDate || !l.installments) return;
+  initInstallments(l, l.firstDate);
+}
+function checkOverdueLoans(){
+  let changed = false;
+  db.loans.forEach(l=>{
+    if(l.status==='approved' && (!l.installmentsList || l.installmentsList.length===0)){
+      if(l.firstDate && l.installments){ initInstallments(l, l.firstDate); changed = true; }
+    }
+  });
+  const today = todayJ();
+  const todayJdn = _j2d(today.jy, today.jm, today.jd);
+  db.loans.forEach(l=>{
+    if(l.status!=='approved' || !l.installmentsList) return;
+    l.installmentsList.forEach(ins=>{
+      if(ins.paid || ins.remindedAt) return;
+      const dueJdn = _j2d(ins.due.jy, ins.due.jm, ins.due.jd);
+      if(todayJdn - dueJdn > 30){
+        addMessage(l.sid, `⏰ یادآوری تاخیر پرداخت:\nقسط شماره ${toFa(ins.no)} وام ${loanTypeLabel(l.type)} به مبلغ ${amtMsg(ins.amount)}\nسررسید: ${jStr(ins.due)}\nبیش از ۳۰ روز از موعد گذشته است. لطفاً هرچه سریع‌تر نسبت به پرداخت اقدام کنید.`);
+        ins.remindedAt = Date.now();
+        changed = true;
+      }
+    });
+  });
+  if(changed) saveDB();
+}
+function installmentStatusBadge(ins){
+  if(ins.paid) return '<span class="st approved">پرداخت شده</span>';
+  const today = todayJ();
+  const todayJdn = _j2d(today.jy, today.jm, today.jd);
+  const dueJdn = _j2d(ins.due.jy, ins.due.jm, ins.due.jd);
+  if(todayJdn > dueJdn + 30) return '<span class="st overdue">معوق</span>';
+  if(todayJdn > dueJdn) return '<span class="st pending">سررسید گذشته</span>';
+  return '<span class="st">در انتظار</span>';
+}
+
+/* ============================================================
+   ماشین حساب
+   ============================================================ */
+let calcOpen=false, calcDisplay='0', calcPrev=null, calcOp=null, calcWait=false;
+function openCalc(){ calcOpen=true; renderCalc(); }
+function closeCalc(){ calcOpen=false; renderCalc(); }
+function renderCalc(){
+  const root=document.getElementById('calc-root');
+  if(!root) return;
+  if(!calcOpen){ root.innerHTML=''; return; }
+  const expr = calcPrev!=null ? `${calcPrev} ${calcOp||''}` : '';
+  root.innerHTML = `<div class="calc-overlay" onclick="if(event.target===this)closeCalc()">
+    <div class="calc">
+      <div class="calc-head">
+        <span>🧮 ماشین حساب</span>
+        <button class="mini" style="background:#fff;color:#0f172a;border-color:#fff" onclick="closeCalc()">✕</button>
+      </div>
+      <div class="calc-screen">
+        <div class="calc-expr">${expr}</div>
+        <div class="calc-display">${calcDisplay}</div>
+      </div>
+      <div class="calc-keys">
+        <button class="ck" onclick="calcClear()">C</button>
+        <button class="ck" onclick="calcBack()">⌫</button>
+        <button class="ck" onclick="calcPercent()">%</button>
+        <button class="ck op" onclick="calcOpSet('÷')">÷</button>
+        <button class="ck" onclick="calcInput('7')">7</button>
+        <button class="ck" onclick="calcInput('8')">8</button>
+        <button class="ck" onclick="calcInput('9')">9</button>
+        <button class="ck op" onclick="calcOpSet('×')">×</button>
+        <button class="ck" onclick="calcInput('4')">4</button>
+        <button class="ck" onclick="calcInput('5')">5</button>
+        <button class="ck" onclick="calcInput('6')">6</button>
+        <button class="ck op" onclick="calcOpSet('−')">−</button>
+        <button class="ck" onclick="calcInput('1')">1</button>
+        <button class="ck" onclick="calcInput('2')">2</button>
+        <button class="ck" onclick="calcInput('3')">3</button>
+        <button class="ck op" onclick="calcOpSet('+')">+</button>
+        <button class="ck wide" onclick="calcInput('0')">0</button>
+        <button class="ck" onclick="calcDot()">.</button>
+        <button class="ck eq" onclick="calcEquals()">=</button>
+      </div>
+    </div>
+  </div>`;
+}
+function calcInput(d){
+  if(calcWait){ calcDisplay=d; calcWait=false; }
+  else { calcDisplay = calcDisplay==='0' ? d : calcDisplay + d; }
+  renderCalc();
+}
+function calcDot(){
+  if(calcWait){ calcDisplay='0.'; calcWait=false; }
+  else if(!calcDisplay.includes('.')) calcDisplay += '.';
+  renderCalc();
+}
+function calcClear(){ calcDisplay='0'; calcPrev=null; calcOp=null; calcWait=false; renderCalc(); }
+function calcBack(){
+  if(calcWait){ calcDisplay='0'; calcWait=false; renderCalc(); return; }
+  calcDisplay = calcDisplay.length>1 ? calcDisplay.slice(0,-1) : '0';
+  if(calcDisplay==='-') calcDisplay='0';
+  renderCalc();
+}
+function calcApply(){
+  if(calcPrev==null || calcOp==null) return;
+  const cur = parseFloat(calcDisplay)||0;
+  let res = 0;
+  if(calcOp==='+') res = calcPrev + cur;
+  else if(calcOp==='−') res = calcPrev - cur;
+  else if(calcOp==='×') res = calcPrev * cur;
+  else if(calcOp==='÷') res = cur===0 ? 0 : calcPrev / cur;
+  calcDisplay = String(Math.round(res*1e10)/1e10);
+}
+function calcOpSet(op){
+  if(calcPrev!=null && !calcWait){ calcApply(); }
+  calcPrev = parseFloat(calcDisplay)||0;
+  calcOp = op; calcWait = true;
+  renderCalc();
+}
+function calcEquals(){
+  if(calcPrev==null || calcOp==null) return;
+  calcApply();
+  calcPrev=null; calcOp=null; calcWait=true;
+  renderCalc();
+}
+function calcPercent(){
+  const cur = parseFloat(calcDisplay)||0;
+  if(calcPrev!=null){ calcDisplay = String(Math.round(calcPrev * cur / 100 * 1e10)/1e10); }
+  else { calcDisplay = String(Math.round(cur / 100 * 1e10)/1e10); }
+  renderCalc();
+}
+
+/* ============================================================
+   رندر اصلی
+   ============================================================ */
+function render(){
+  applyTheme();
+  checkOverdueLoans();
+  const app=document.getElementById('app');
+  if(!session){ app.innerHTML=renderAuth(); return; }
+  if(session.role==='manager')      app.innerHTML=renderManager();
+  else if(session.role==='accountant') app.innerHTML=renderAccountant();
+  else                              app.innerHTML=renderShareholder();
+
+  if (session && session.role === 'shareholder' && session.tab === 'loanpay'){
+    setTimeout(()=>{ if (typeof updateLoanInstallments === 'function') updateLoanInstallments(); }, 0);
+  }
+}
+
+/* ---------- ورود ---------- */
+function renderAuth(){
+  if(!authRole){
+    return `<div class="auth"><div class="auth-card">
+      <div class="logo">📊</div>
+      <h1>سامانه حسابداری صندوق فتح</h1>
+      <p class="muted">لطفاً نقش خود را انتخاب کنید</p>
+      <div class="role-grid">
+        <button class="role-btn" onclick="pickRole('manager')"><span>👤</span>مدیر</button>
+        <button class="role-btn" onclick="pickRole('accountant')"><span>🧾</span>حسابدار</button>
+        <button class="role-btn" onclick="pickRole('shareholder')"><span>👥</span>سهامدار</button>
+      </div>
+    </div></div>`;
+  }
+  const titles={manager:'مدیر',accountant:'حسابدار',shareholder:'سهامدار'};
+  const icons={manager:'👤',accountant:'🧾',shareholder:'👥'};
+  let hint='';
+  if(authRole==='manager')      hint='نام کاربری پیش‌فرض: <b>admin</b> — رمز: <b>1234</b>';
+  if(authRole==='accountant')   hint='نام کاربری پیش‌فرض: <b>hesabdar</b> — رمز: <b>1234</b>';
+  if(authRole==='shareholder')  hint='نام کاربری پیش‌فرض: <b>user1</b> تا <b>user16</b> — رمز: <b>1234</b>';
+  return `<div class="auth"><div class="auth-card">
+    <div class="logo">${icons[authRole]}</div>
+    <h1>ورود ${titles[authRole]}</h1>
+    ${loginError?`<div class="flash error">${esc(loginError)}</div>`:''}
+    <label>نام کاربری
+      <input id="lu" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </label>
+    <label>رمز عبور
+      <input id="lp" type="password" onkeydown="if(event.key==='Enter')doLogin()">
+    </label>
+    <button class="btn primary block" onclick="doLogin()">ورود</button>
+    <button class="btn ghost block" onclick="pickRole(null)">بازگشت</button>
+    <p class="hint">${hint}</p>
+  </div></div>`;
+}
+function pickRole(r){ authRole=r; loginError=''; render(); }
+function doLogin(){
+  const u=(document.getElementById('lu').value||'').trim();
+  const p=(document.getElementById('lp').value||'').trim();
+  let ok=false, id=null;
+  if(authRole==='manager'){ ok=(u===db.manager.username && p===db.manager.password); id='manager'; }
+  else if(authRole==='accountant'){ ok=(u===db.accountant.username && p===db.accountant.password); id='accountant'; }
+  else { const s=db.shareholders.find(x=>x.username===u && x.password===p); if(s){ ok=true; id=s.id; } }
+  if(!ok){ loginError='نام کاربری یا رمز عبور اشتباه است'; render(); return; }
+  const defTab = authRole==='manager'?'overview' : authRole==='accountant'?'pending':'new';
+  session={role:authRole, id, tab:defTab};
+  saveSession();
+  authRole=null; loginError=''; editingDepositId=null; editingLoanId=null;
+  render();
+}
+function logout(){ closeMenu(); session=null; authRole=null; editingDepositId=null; editingLoanId=null; try{sessionStorage.removeItem(SKEY);}catch(e){} closeCalc(); closeModal(); render(); }
+function setTab(t){ session.tab=t; saveSession(); editingLoanId=null; editingDepositId=null; render(); }
+
+/* ============================================================
+   پنل مدیر
+   ============================================================ */
+function renderManager(){
+  const tabs=[
+    {id:'overview',label:'نمای کلی'},
+    {id:'shareholders',label:'سهامداران'},
+    {id:'summary',label:'گزارش کلی'},
+    {id:'detail',label:'گزارش ریز'},
+    {id:'notes',label:'یادداشت‌ها'}
+  ];
+  let tab=session.tab||'overview';
+  if(!tabs.some(t=>t.id===tab)) tab='overview';
+  let body='';
+  if(tab==='overview')       body=panelOverview();
+  else if(tab==='shareholders') body=panelShareholders();
+  else if(tab==='summary')   body=panelSummary();
+  else if(tab==='detail')    body=panelDetail();
+  else if(tab==='notes')     body=panelNotes(true);
+  return shell(tabs,tab,body);
+}
+
+/* ============================================================
+   پنل حسابدار (دسته‌بندی‌شده)
+   ============================================================ */
+function renderAccountant(){
+  const pendingCount = db.deposits.filter(d=>d.status==='pending' && !d.loanId).length;
+  const loanPending = db.loans.filter(l=>l.status==='pending').length;
+  const loanPayPending = db.deposits.filter(d=>d.loanId && d.status==='pending').length;
+  const groups = [
+    { label:'واریزی‌ها', tabs:[
+      {id:'pending',label:'در انتظار تایید', badge:pendingCount||null},
+      {id:'all',label:'همه واریزی‌ها'},
+      {id:'summary',label:'گزارش واریزی'},
+      {id:'detail',label:'ریز واریزی'}
+    ]},
+    { label:'وام‌ها', tabs:[
+      {id:'loans',label:'درخواست وام', badge:loanPending||null},
+      {id:'loanpay',label:'اقساط وام', badge:loanPayPending||null},
+      {id:'loansummary',label:'گزارش وام'},
+      {id:'loandetail',label:'ریز وام'}
+    ]},
+    { label:'سایر', tabs:[
+      {id:'notes',label:'یادداشت‌ها'}
+    ]}
+  ];
+  const allTabs = groups.reduce((a,g)=>a.concat(g.tabs),[]);
+  let tab=session.tab||'pending';
+  if(!allTabs.some(t=>t.id===tab)) tab='pending';
+  let body='';
+  if(tab==='pending')      body=panelPending();
+  else if(tab==='loans')   body=panelLoans();
+  else if(tab==='loanpay') body=panelLoanPayments();
+  else if(tab==='all')     body=panelAllDeposits();
+  else if(tab==='summary') body=panelSummary();
+  else if(tab==='detail')  body=panelDetail();
+  else if(tab==='loansummary') body=panelLoanReport();
+  else if(tab==='loandetail')  body=panelLoanDetail();
+  else if(tab==='notes')   body=panelNotes(true);
+  return shell(groups,tab,body);
+}
+
+/* ============================================================
+   پنل سهامدار
+   ============================================================ */
+function renderShareholder(){
+  const unread = unreadCount(session.id);
+  const myPendingLoans = db.loans.filter(l=>l.sid===session.id && l.status==='pending').length;
+  const myLoanPayPending = db.deposits.filter(d=>d.sid===session.id && d.loanId && d.status==='pending').length;
+  const tabs=[
+    {id:'new',label:'ثبت واریزی'},
+    {id:'mine',label:'واریزی‌های من'},
+    {id:'loans',label:'درخواست وام', badge:myPendingLoans||null},
+    {id:'loanpay',label:'پرداخت اقساط', badge:myLoanPayPending||null},
+    {id:'messages',label:'پیام‌ها', badge:unread||null},
+    {id:'notes',label:'یادداشت‌ها'}
+  ];
+  let tab=session.tab||'new';
+  if(!tabs.some(t=>t.id===tab)) tab='new';
+  let body='';
+  if(tab==='new')       body=panelNewDeposit();
+  else if(tab==='mine') body=panelMine();
+  else if(tab==='loans') body=panelMyLoans();
+  else if(tab==='loanpay') body=panelLoanPaymentsShareholder();
+  else if(tab==='messages') body=panelMessages();
+  else if(tab==='notes') body=panelNotes(false);
+  return shell(tabs,tab,body);
+}
+
+/* ============================================================
+   پنل‌ها
+   ============================================================ */
+function panelOverview(){
+  const approved=db.deposits.filter(d=>d.status==='approved' && !d.loanId);
+  const pending=db.deposits.filter(d=>d.status==='pending' && !d.loanId);
+  const pool = availablePool();
+  const loanCnt = db.loans.filter(l=>l.status==='approved').length;
+  const totalApproved = sum(approved);
+  return `
+  <div class="stats">
+    ${stat('تعداد سهامداران', toFa(db.shareholders.length), '')}
+    ${stat('موجودی کل صندوق', `${money(totalApproved)} ریال`, rialWords(totalApproved))}
+    ${stat('موجودی قابل تخصیص', `${money(pool)} ریال`, rialWords(pool))}
+    ${stat('در انتظار تایید حسابدار', `${toFa(pending.length)} مورد — ${money(sum(pending))} ریال`, rialWords(sum(pending)))}
+    ${stat('وام‌های تاییدشده', `${toFa(loanCnt)} مورد`, '')}
+  </div>
+  <div class="card">
+    <h2>۱۰ واریزی آخر</h2>
+    ${depositsTable(db.deposits.filter(d=>!d.loanId).sort(byDateDesc).slice(0,10), 'view')}
+  </div>`;
+}
+
+function panelShareholders(){
+  const rows=db.shareholders.map(s=>{
+    const t=shBalance(s.id);
+    return `<tr>
+      <td><input class="cell" value="${esc(s.name)}" onchange="updateShareholder('${s.id}','name',this.value)"></td>
+      <td><input class="cell" value="${esc(s.username)}" onchange="updateShareholder('${s.id}','username',this.value)"></td>
+      <td><input class="cell" value="${esc(s.password)}" onchange="updateShareholder('${s.id}','password',this.value)"></td>
+      <td class="num">${amtCell(t)}</td>
+      <td><button class="mini danger" onclick="deleteShareholder('${s.id}')">حذف</button></td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="card">
+    <h2>افزودن سهامدار جدید</h2>
+    <div class="form-grid">
+      <label>نام و نام خانوادگی<input id="new-sh-name" placeholder="مثلاً علی رضایی"></label>
+      <label>نام کاربری<input id="new-sh-user" placeholder="مثلاً ali"></label>
+      <label>رمز عبور<input id="new-sh-pass" placeholder="پیش‌فرض: 1234"></label>
+      <label style="display:flex;align-items:flex-end">
+        <button class="btn primary" onclick="addShareholder()">افزودن سهامدار</button>
+      </label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>فهرست سهامداران (${toFa(db.shareholders.length)} نفر)</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>نام</th><th>نام کاربری</th><th>رمز عبور</th><th class="num">موجودی</th><th>عملیات</th></tr></thead>
+      <tbody>${rows||`<tr><td colspan="5" class="empty">سهامدارای ثبت نشده است</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function addShareholder(){
+  const name=(document.getElementById('new-sh-name').value||'').trim();
+  const username=(document.getElementById('new-sh-user').value||'').trim();
+  const password=(document.getElementById('new-sh-pass').value||'').trim()||'1234';
+  if(!name||!username){ flash={type:'error',text:'نام و نام کاربری را وارد کنید'}; render(); return; }
+  if(db.shareholders.some(s=>s.username===username)){ flash={type:'error',text:'این نام کاربری قبلاً ثبت شده است'}; render(); return; }
+  db.shareholders.push({id:uid('s'), name, username, password});
+  saveDB(); flash={type:'ok',text:'سهامدار جدید اضافه شد'}; render();
+}
+function updateShareholder(id,field,val){
+  const s=db.shareholders.find(x=>x.id===id); if(!s) return;
+  val=(val||'').trim();
+  if(field==='name'&&!val){ flash={type:'error',text:'نام نمی‌تواند خالی باشد'}; render(); return; }
+  if(field==='username'){
+    if(!val){ flash={type:'error',text:'نام کاربری نمی‌تواند خالی باشد'}; render(); return; }
+    if(db.shareholders.some(x=>x.id!==id&&x.username===val)){ flash={type:'error',text:'نام کاربری تکراری است'}; render(); return; }
+  }
+  if(field==='password'&&!val){ flash={type:'error',text:'رمز عبور نمی‌تواند خالی باشد'}; render(); return; }
+  s[field]=val; saveDB(); flash={type:'ok',text:'تغییرات ذخیره شد'}; render();
+}
+function deleteShareholder(id){
+  const s=db.shareholders.find(x=>x.id===id); if(!s) return;
+  openConfirmModal('حذف سهامدار',
+    `آیا از حذف سهامدار «${s.name}» و همه واریزی‌ها، وام‌ها و پیام‌های او اطمینان دارید؟ این عمل قابل بازگشت نیست.`,
+    ()=>{
+      db.shareholders=db.shareholders.filter(x=>x.id!==id);
+      db.deposits=db.deposits.filter(d=>d.sid!==id);
+      db.notes=db.notes.filter(n=>n.sid!==id);
+      db.messages=db.messages.filter(m=>m.sid!==id);
+      db.loans=db.loans.filter(l=>l.sid!==id);
+      saveDB(); flash={type:'ok',text:'سهامدار حذف شد'}; render();
+    });
+}
+
+/* ---------- ثبت واریزی (سهامدار) با ویرایش ---------- */
+function panelNewDeposit(){
+  let editing = null;
+  if(editingDepositId){
+    editing = db.deposits.find(d=>d.id===editingDepositId && d.sid===session.id && d.status==='pending' && !d.loanId);
+    if(!editing) editingDepositId = null;
+  }
+  const t = todayJ();
+  const defaultDate = editing ? {jy:editing.jy, jm:editing.jm, jd:editing.jd} : t;
+  const dateStr = toFa(`${defaultDate.jy}/${String(defaultDate.jm).padStart(2,'0')}/${String(defaultDate.jd).padStart(2,'0')}`);
+  const formTitle = editing ? 'ویرایش واریزی' : 'ثبت واریزی جدید';
+  const submitLabel = editing ? 'ذخیره تغییرات' : 'ثبت';
+  const cancelBtn = editing ? `<button class="btn ghost" onclick="cancelEditDeposit()" style="margin-right:8px">انصراف از ویرایش</button>` : '';
+  return `
+  ${editing?`<div class="flash info">در حال ویرایش واریزی — پس از ذخیره، وضعیت مجدداً در انتظار تایید قرار می‌گیرد.</div>`:''}
+  <div class="card">
+    <h2>${formTitle}</h2>
+    <div class="form-grid">
+      <label>مبلغ واریزی (ریال)
+        <input id="dp-amount" inputmode="numeric" placeholder="مثلاً ۵۰٬۰۰۰٬۰۰۰" value="${editing?toFa(editing.amount.toLocaleString('en-US')):''}" oninput="fmtMoney(this)" dir="ltr" style="text-align:left">
+      </label>
+      <label>تاریخ واریز
+        <input id="dp-date" value="${dateStr}" placeholder="۱۴۰۳/۰۵/۱۲">
+      </label>
+      <label>شماره سند واریزی
+        <input id="dp-doc" placeholder="مثلاً ۱۲۳۴۵۶" value="${editing?esc(editing.docNo):''}">
+      </label>
+      <label>توضیحات
+        <input id="dp-desc" placeholder="اختیاری" value="${editing?esc(editing.desc||''):''}">
+      </label>
+    </div>
+    <button class="btn primary" onclick="submitDeposit()">${submitLabel}</button>
+    ${cancelBtn}
+  </div>
+  <div class="card">
+    <h2>آخرین واریزی‌های من</h2>
+    ${depositsTable(db.deposits.filter(d=>d.sid===session.id && !d.loanId).sort(byDateDesc).slice(0,5), 'shareholder')}
+  </div>`;
+}
+function submitDeposit(){
+  const amount=parseMoney(document.getElementById('dp-amount').value);
+  const dateStr=document.getElementById('dp-date').value;
+  const docNo=(document.getElementById('dp-doc').value||'').trim();
+  const desc=(document.getElementById('dp-desc').value||'').trim();
+  if(!amount||amount<=0){ flash={type:'error',text:'مبلغ معتبر وارد کنید'}; render(); return; }
+  const j=parseJ(dateStr);
+  if(!j){ flash={type:'error',text:'تاریخ را به شکل ۱۴۰۳/۰۵/۱۲ وارد کنید'}; render(); return; }
+  if(!docNo){ flash={type:'error',text:'شماره سند واریزی را وارد کنید'}; render(); return; }
+  if(editingDepositId){
+    const d=db.deposits.find(x=>x.id===editingDepositId);
+    if(!d || d.status!=='pending' || d.sid!==session.id){ flash={type:'error',text:'این واریزی قابل ویرایش نیست'}; editingDepositId=null; render(); return; }
+    d.amount=amount; d.jy=j.jy; d.jm=j.jm; d.jd=j.jd; d.docNo=docNo; d.desc=desc;
+    editingDepositId=null;
+    saveDB();
+    flash={type:'ok',text:'تغییرات واریزی ذخیره شد و مجدداً در انتظار تایید حسابدار است.'};
+    render(); return;
+  }
+  db.deposits.push({
+    id:uid('d'), sid:session.id, amount, jy:j.jy, jm:j.jm, jd:j.jd,
+    docNo, desc, status:'pending', createdAt:Date.now(), approvedAt:null
+  });
+  saveDB();
+  flash={type:'ok',text:'واریزی ثبت شد و در انتظار تایید حسابدار است.'};
+  render();
+}
+function editDeposit(id){
+  const d=db.deposits.find(x=>x.id===id);
+  if(!d || d.sid!==session.id || d.status!=='pending') return;
+  editingDepositId=id;
+  session.tab='new';
+  saveSession();
+  render();
+}
+function cancelEditDeposit(){ editingDepositId=null; render(); }
+
+/* ---------- واریزی‌های من ---------- */
+function panelMine(){
+  const mine=db.deposits.filter(d=>d.sid===session.id && !d.loanId).sort(byDateDesc);
+  const approved=mine.filter(d=>d.status==='approved');
+  const pending=mine.filter(d=>d.status==='pending');
+  return `
+  <div class="stats">
+    ${stat('موجودی تاییدشده', `${money(sum(approved))} ریال`, rialWords(sum(approved)))}
+    ${stat('در انتظار تایید', `${toFa(pending.length)} مورد — ${money(sum(pending))} ریال`, rialWords(sum(pending)))}
+    ${stat('تعداد کل واریزی‌ها', toFa(mine.length), '')}
+  </div>
+  <div class="card">
+    <h2>فهرست واریزی‌های من</h2>
+    ${depositsTable(mine, 'shareholder')}
+  </div>`;
+}
+
+/* ---------- در انتظار تایید (حسابدار) ---------- */
+function panelPending(){
+  const list=db.deposits.filter(d=>!d.loanId && d.status==='pending').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  if(!list.length) return `<div class="card"><h2>در انتظار تایید</h2><p class="empty">هیچ واریزی در انتظار تایید نیست. ✅</p></div>`;
+  return `<div class="card">
+    <h2>واریزی‌های در انتظار تایید (${toFa(list.length)} مورد — ${money(sum(list))} ریال — ${rialWords(sum(list))})</h2>
+    ${depositsTable(list, 'accountant')}
+  </div>`;
+}
+function approveDeposit(id){
+  const d=db.deposits.find(x=>x.id===id); if(!d) return;
+  d.status='approved'; d.approvedAt=Date.now();
+  addMessage(d.sid, `✅ واریزی شما به مبلغ ${amtMsg(d.amount)} (شماره سند ${d.docNo}، تاریخ ${jStr(d)}) تایید شد و به موجودی شما افزوده گردید.`);
+  saveDB(); flash={type:'ok',text:'واریزی تایید شد و در حساب سهامدار ثبت گردید.'}; render();
+}
+function requestEditDeposit(id){
+  const d=db.deposits.find(x=>x.id===id); if(!d) return;
+  openReasonModal('درخواست ویرایش واریزی', (reason)=>{
+    addMessage(d.sid, `✏️ حسابدار درخواست ویرایش واریزی شما به مبلغ ${amtMsg(d.amount)} (شماره سند ${d.docNo}، تاریخ ${jStr(d)}) را دارد.\nدلیل: ${reason}\nلطفاً با واحد حسابداری تماس بگیرید یا نسبت به اصلاح اقدام کنید.`);
+    flash={type:'ok',text:'پیام درخواست ویرایش برای سهامدار ارسال شد.'};
+    render();
+  });
+}
+
+/* ---------- درخواست‌های وام (حسابدار) ---------- */
+function panelLoans(){
+  const pool = availablePool();
+  const pending = db.loans.filter(l=>l.status==='pending').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const approved = db.loans.filter(l=>l.status==='approved').sort((a,b)=>b.createdAt-a.createdAt);
+  return `
+  <div class="stats">
+    ${stat('موجودی صندوق', `${money(pool)} ریال`, rialWords(pool))}
+    ${stat('درخواست‌های در انتظار', `${toFa(pending.length)} مورد`, '')}
+    ${stat('وام‌های تاییدشده', `${toFa(approved.length)} مورد`, '')}
+  </div>
+
+  <div class="card">
+    <h2>درخواست‌های وام در انتظار بررسی</h2>
+    ${pending.length ? `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>سهامدار</th><th>موجودی سهامدار</th><th>نوع</th><th class="num">مبلغ</th>
+        <th class="num">اقساط</th><th class="num">مبلغ قسط</th><th>عملیات</th>
+      </tr></thead>
+      <tbody>${pending.map(l=>`<tr>
+        <td>${esc(shName(l.sid))}</td>
+        <td class="num">${amtCell(shBalance(l.sid))}</td>
+        <td>${loanTypeBadge(l.type)}</td>
+        <td class="num">${amtCell(l.amount)}</td>
+        <td class="num">${toFa(l.installments)}</td>
+        <td class="num">${amtCell(l.installmentAmount)}</td>
+        <td>
+          <button class="mini ok" onclick="approveLoan('${l.id}')">تایید و انتقال</button>
+          <button class="mini warn" onclick="requestEditLoan('${l.id}')">درخواست ویرایش</button>
+        </td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : `<p class="empty">درخواست وامی در انتظار بررسی نیست. ✅</p>`}
+  </div>
+
+  <div class="card">
+    <h2>وام‌های تاییدشده</h2>
+    ${approved.length ? `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>سهامدار</th><th>نوع</th><th class="num">مبلغ</th>
+        <th class="num">اقساط</th><th class="num">مبلغ قسط</th>
+        <th>اولین قسط</th><th>آخرین قسط</th><th>پرداخت‌شده</th><th>مانده</th><th>تسویه</th>
+      </tr></thead>
+      <tbody>${approved.map(l=>{
+        ensureInstallments(l);
+        const paidCnt = (l.installmentsList||[]).filter(i=>i.paid).length;
+        const totalCnt = (l.installmentsList||[]).length || l.installments;
+        const paidAmt = loanTotalPaid(l);
+        const remAmt = loanRemaining(l);
+        const fullyPaid = isLoanFullyPaid(l);
+        let settleCell = '—';
+        if (l.settled) settleCell = '<span class="st approved">تسویه شده</span>';
+        else if (fullyPaid) settleCell = `<button class="mini ok" onclick="settleLoan('${l.id}')">تایید تسویه</button>`;
+        else settleCell = '<span class="muted">در حال پرداخت</span>';
+        return `<tr>
+          <td>${esc(shName(l.sid))}</td>
+          <td>${loanTypeLabel(l.type)}</td>
+          <td class="num">${amtCell(l.amount)}</td>
+          <td class="num">${toFa(l.installments)}</td>
+          <td class="num">${amtCell(l.installmentAmount)}</td>
+          <td>${jStr(l.firstDate)}</td>
+          <td>${jStr(l.lastDate)}</td>
+          <td class="num">${toFa(paidCnt)}/${toFa(totalCnt)}<span class="amt-sub">${money(paidAmt)} ریال</span></td>
+          <td class="num">${amtCell(remAmt)}</td>
+          <td>${settleCell}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>` : `<p class="empty">وام تاییدشده‌ای وجود ندارد.</p>`}
+  </div>`;
+}
+function approveLoan(id){
+  const l=db.loans.find(x=>x.id===id); if(!l) return;
+  const pool = availablePool();
+  if(pool <= 0){
+    flash={type:'error',text:`موجودی قابل تخصیص صندوق صفر است. در حال حاضر امکان تایید وام وجود ندارد.`};
+    render(); return;
+  }
+  if(l.amount > pool){
+    flash={type:'error',text:`موجودی صندوق کافی نیست. موجودی قابل تخصیص: ${amtMsg(pool)} — مبلغ درخواست: ${amtMsg(l.amount)}`};
+    render(); return;
+  }
+  const approvalDate = todayJ();
+  const firstDate = addMonthsJ(approvalDate, 1);
+  const lastDate = addMonthsJ(firstDate, l.installments - 1);
+  l.firstDate = firstDate;
+  l.lastDate = lastDate;
+  l.approvalDate = approvalDate;
+  initInstallments(l, firstDate);
+  l.status='approved'; l.approvedAt=Date.now();
+  l.settled = false;
+  addMessage(l.sid, `✅ درخواست وام ${loanTypeLabel(l.type)} شما به مبلغ ${amtMsg(l.amount)} تایید شد و مبلغ به حساب وام شما منتقل گردید.\nتعداد اقساط: ${toFa(l.installments)}\nمبلغ هر قسط: ${amtMsg(l.installmentAmount)}\nتاریخ اولین قسط: ${jStr(firstDate)}\nتاریخ آخرین قسط: ${jStr(lastDate)}`);
+  saveDB();
+  flash={type:'ok',text:'وام تایید شد و به صفحه وام سهامدار منتقل گردید.'}; render();
+}
+function requestEditLoan(id){
+  const l=db.loans.find(x=>x.id===id); if(!l) return;
+  openReasonModal('درخواست ویرایش وام', (reason)=>{
+    addMessage(l.sid, `✏️ حسابدار درخواست ویرایش وام ${loanTypeLabel(l.type)} شما به مبلغ ${amtMsg(l.amount)} را دارد.\nدلیل: ${reason}\nلطفاً با واحد حسابداری تماس بگیرید یا نسبت به اصلاح اقدام کنید.`);
+    flash={type:'ok',text:'پیام درخواست ویرایش برای سهامدار ارسال شد.'};
+    render();
+  });
+}
+function settleLoan(id){
+  const l=db.loans.find(x=>x.id===id); if(!l) return;
+  if(!isLoanFullyPaid(l)){
+    flash={type:'error',text:`مبلغ وام به طور کامل پرداخت نشده است. پرداخت‌شده: ${amtMsg(loanTotalPaid(l))} — مانده: ${amtMsg(loanRemaining(l))}`};
+    render(); return;
+  }
+  openConfirmModal('تایید تسویه وام',
+    `آیا از تایید تسویه وام ${loanTypeLabel(l.type)} به مبلغ ${amtMsg(l.amount)} اطمینان دارید؟ پس از تایید، امکان درخواست وام جدید از این نوع برای سهامدار فعال می‌شود.`,
+    ()=>{
+      l.settled = true;
+      l.settledAt = Date.now();
+      addMessage(l.sid, `✅ تسویه وام ${loanTypeLabel(l.type)} شما تایید شد. اکنون می‌توانید درخواست وام جدید از این نوع ثبت کنید.`);
+      saveDB();
+      flash={type:'ok',text:'تسویه وام تایید شد.'};
+      render();
+    });
+}
+
+/* ---------- اقساط وام (حسابدار) ---------- */
+function panelLoanPayments(){
+  const pending = db.deposits.filter(d=>d.loanId && d.status==='pending').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const approved = db.deposits.filter(d=>d.loanId && d.status==='approved').sort(byDateDesc);
+  return `
+  <div class="card">
+    <h2>پرداخت‌های اقساط در انتظار تایید (${toFa(pending.length)} مورد — ${money(sum(pending))} ریال — ${rialWords(sum(pending))})</h2>
+    ${pending.length ? `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>سهامدار</th><th>وام</th><th>اقساط</th><th class="num">مبلغ</th>
+        <th>تاریخ</th><th>سند</th><th>عملیات</th>
+      </tr></thead>
+      <tbody>${pending.map(d=>{
+        const l = db.loans.find(x=>x.id===d.loanId);
+        const nos = getDepositInstallmentNos(d);
+        return `<tr>
+          <td>${esc(shName(d.sid))}</td>
+          <td>${l?loanTypeLabel(l.type):'—'}</td>
+          <td class="num">${nosToText(nos)}</td>
+          <td class="num">${amtCell(d.amount)}</td>
+          <td>${jStr(d)}</td>
+          <td>${esc(d.docNo)}</td>
+          <td>
+            <button class="mini ok" onclick="approveLoanPayment('${d.id}')">تایید</button>
+            <button class="mini warn" onclick="requestEditLoanPayment('${d.id}')">درخواست ویرایش</button>
+          </td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>` : `<p class="empty">پرداخت قسطی در انتظار تایید نیست. ✅</p>`}
+  </div>
+  <div class="card">
+    <h2>پرداخت‌های تاییدشده</h2>
+    ${approved.length ? `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>سهامدار</th><th>وام</th><th>اقساط</th><th class="num">مبلغ</th>
+        <th>تاریخ</th><th>سند</th>
+      </tr></thead>
+      <tbody>${approved.map(d=>{
+        const l = db.loans.find(x=>x.id===d.loanId);
+        const nos = getDepositInstallmentNos(d);
+        return `<tr>
+          <td>${esc(shName(d.sid))}</td>
+          <td>${l?loanTypeLabel(l.type):'—'}</td>
+          <td class="num">${nosToText(nos)}</td>
+          <td class="num">${amtCell(d.amount)}</td>
+          <td>${jStr(d)}</td>
+          <td>${esc(d.docNo)}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>` : `<p class="empty">پرداخت قسط تاییدشده‌ای وجود ندارد.</p>`}
+  </div>`;
+}
+function approveLoanPayment(id){
+  const d=db.deposits.find(x=>x.id===id); if(!d || !d.loanId) return;
+  const l=db.loans.find(x=>x.id===d.loanId); if(!l) return;
+  ensureInstallments(l);
+  d.status='approved'; d.approvedAt=Date.now();
+  const nos = getDepositInstallmentNos(d);
+  if(l.installmentsList){
+    nos.forEach(no => {
+      const ins = l.installmentsList.find(i => i.no === no);
+      if (ins){ ins.paid = true; ins.paidAt = Date.now(); ins.depositId = d.id; }
+    });
+  }
+  addMessage(d.sid, `✅ پرداخت قسط/اقساط ${nosToText(nos)} وام ${loanTypeLabel(l.type)} به مبلغ ${amtMsg(d.amount)} تایید شد.`);
+  saveDB(); flash={type:'ok',text:'پرداخت قسط تایید شد.'}; render();
+}
+function requestEditLoanPayment(id){
+  const d=db.deposits.find(x=>x.id===id); if(!d || !d.loanId) return;
+  const l=db.loans.find(x=>x.id===d.loanId);
+  const nos = getDepositInstallmentNos(d);
+  openReasonModal('درخواست ویرایش پرداخت قسط', (reason)=>{
+    addMessage(d.sid, `✏️ حسابدار درخواست ویرایش پرداخت قسط ${nosToText(nos)} وام ${l?loanTypeLabel(l.type):''} به مبلغ ${amtMsg(d.amount)} را دارد.\nدلیل: ${reason}\nلطفاً با واحد حسابداری تماس بگیرید یا نسبت به اصلاح اقدام کنید.`);
+    flash={type:'ok',text:'پیام درخواست ویرایش برای سهامدار ارسال شد.'};
+    render();
+  });
+}
+
+/* ---------- گزارش کلی وام (حسابدار) ---------- */
+function panelLoanReport(){
+  const cur = todayJ().jy;
+  const years = [...new Set(db.loans.map(l => (l.approvalDate || l.requestDate).jy))];
+  if (!years.includes(cur)) years.push(cur);
+  years.sort((a,b) => b-a);
+  const yOpts = `<option value="all" ${loanFlt.year==='all'?'selected':''}>همه سال‌ها</option>`+
+    years.map(y => `<option value="${y}" ${loanFlt.year===String(y)?'selected':''}>${toFa(y)}</option>`).join('');
+  const mOpts = `<option value="all" ${loanFlt.month==='all'?'selected':''}>همه ماه‌ها</option>`+
+    MONTHS.map((m,i) => `<option value="${i+1}" ${loanFlt.month===String(i+1)?'selected':''}>${m}</option>`).join('');
+
+  const all = db.loans.slice();
+  const pending = all.filter(l => l.status === 'pending');
+  const approved = all.filter(l => l.status === 'approved');
+  const rejected = all.filter(l => l.status === 'rejected');
+
+  const totalApprovedAmt = approved.reduce((a,l) => a + (Number(l.amount)||0), 0);
+  const totalPaid = approved.reduce((a,l) => a + loanTotalPaid(l), 0);
+  const totalPending = approved.reduce((a,l) => a + loanTotalPending(l), 0);
+  const totalRemaining = approved.reduce((a,l) => a + loanRemaining(l), 0);
+
+  const rows = db.shareholders.map((s, i) => {
+    const sLoans = db.loans.filter(l => l.sid === s.id);
+    const sPending = sLoans.filter(l => l.status === 'pending');
+    const sApproved = sLoans.filter(l => l.status === 'approved');
+    const sTotalAmt = sApproved.reduce((a,l) => a + (Number(l.amount)||0), 0);
+    const sPaid = sApproved.reduce((a,l) => a + loanTotalPaid(l), 0);
+    const sRemain = sApproved.reduce((a,l) => a + loanRemaining(l), 0);
+    return `<tr>
+      <td class="num">${toFa(i+1)}</td>
+      <td>${esc(s.name)}</td>
+      <td class="num">${toFa(sLoans.length)}</td>
+      <td class="num">${toFa(sPending.length)}</td>
+      <td class="num">${toFa(sApproved.length)}</td>
+      <td class="num">${amtCell(sTotalAmt)}</td>
+      <td class="num">${amtCell(sPaid)}</td>
+      <td class="num">${amtCell(sRemain)}</td>
+      <td><button class="mini" onclick="loanDetailSid='${s.id}';setTab('loandetail')">ریز</button></td>
+    </tr>`;
+  }).join('');
+
+  const yForMonth = loanFlt.year==='all' ? cur : Number(loanFlt.year);
+  const monthRows = MONTHS.map((m, i) => {
+    const ls = db.loans.filter(l => {
+      const j = l.approvalDate || l.requestDate;
+      return j.jy === yForMonth && j.jm === i+1;
+    });
+    const app = ls.filter(l => l.status === 'approved');
+    const amt = app.reduce((a,l) => a + (Number(l.amount)||0), 0);
+    return `<tr>
+      <td>${m} ${toFa(yForMonth)}</td>
+      <td class="num">${toFa(ls.length)}</td>
+      <td class="num">${toFa(app.length)}</td>
+      <td class="num">${money(amt)}</td>
+    </tr>`;
+  }).join('');
+  const monthAmtTotal = db.loans.filter(l => {
+    const j = l.approvalDate || l.requestDate;
+    return l.status === 'approved' && j.jy === yForMonth;
+  }).reduce((a,l) => a + (Number(l.amount)||0), 0);
+
+  const yearRows = years.map(y => {
+    const ls = db.loans.filter(l => (l.approvalDate || l.requestDate).jy === y);
+    const app = ls.filter(l => l.status === 'approved');
+    const amt = app.reduce((a,l) => a + (Number(l.amount)||0), 0);
+    return `<tr>
+      <td>${toFa(y)}</td>
+      <td class="num">${toFa(ls.length)}</td>
+      <td class="num">${toFa(app.length)}</td>
+      <td class="num">${money(amt)}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="stats">
+    ${stat('تعداد کل درخواست‌ها', toFa(all.length), '')}
+    ${stat('در انتظار بررسی', toFa(pending.length), '')}
+    ${stat('تایید شده', toFa(approved.length), '')}
+    ${stat('رد شده', toFa(rejected.length), '')}
+  </div>
+  <div class="stats">
+    ${stat('مجموع وام‌های تاییدشده', `${money(totalApprovedAmt)} ریال`, rialWords(totalApprovedAmt))}
+    ${stat('مجموع پرداخت‌شده', `${money(totalPaid)} ریال`, rialWords(totalPaid))}
+    ${stat('در انتظار تایید', `${money(totalPending)} ریال`, rialWords(totalPending))}
+    ${stat('مانده کل', `${money(totalRemaining)} ریال`, rialWords(totalRemaining))}
+  </div>
+
+  <div class="card">
+    <h2>گزارش کلی وام سهامداران</h2>
+    <div class="row-flex" style="margin-bottom:14px">
+      <label>سال<select onchange="loanFlt.year=this.value;render()">${yOpts}</select></label>
+      <label>ماه<select onchange="loanFlt.month=this.value;render()">${mOpts}</select></label>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th class="num">#</th><th>سهامدار</th><th class="num">کل درخواست</th>
+        <th class="num">در انتظار</th><th class="num">تایید شده</th>
+        <th class="num">جمع وام</th><th class="num">پرداخت‌شده</th><th class="num">مانده</th><th>عملیات</th>
+      </tr></thead>
+      <tbody>
+        ${rows}
+        <tr class="total">
+          <td colspan="5">جمع کل</td>
+          <td class="num">${amtCell(totalApprovedAmt)}</td>
+          <td class="num">${amtCell(totalPaid)}</td>
+          <td class="num">${amtCell(totalRemaining)}</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>گزارش ماهانه سال ${toFa(yForMonth)}</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ماه</th><th class="num">درخواست</th><th class="num">تاییدشده</th><th class="num">جمع مبلغ</th></tr></thead>
+      <tbody>${monthRows}
+        <tr class="total"><td>جمع سال ${toFa(yForMonth)}</td><td class="num">—</td><td class="num">—</td><td class="num">${money(monthAmtTotal)} ریال<span class="amt-sub">${rialWords(monthAmtTotal)}</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>گزارش سالانه</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>سال</th><th class="num">درخواست</th><th class="num">تاییدشده</th><th class="num">جمع مبلغ</th></tr></thead>
+      <tbody>${yearRows||`<tr><td colspan="4" class="empty">داده‌ای ثبت نشده است</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+
+/* ---------- گزارش ریز وام (حسابدار) ---------- */
+function panelLoanDetail(){
+  if (!db.shareholders.length) return `<div class="card"><p class="empty">سهامدارای ثبت نشده است.</p></div>`;
+  let sid = loanDetailSid;
+  if (!sid || !db.shareholders.some(s => s.id === sid)) sid = db.shareholders[0].id;
+  loanDetailSid = sid;
+  const s = db.shareholders.find(x => x.id === sid);
+  const loans = db.loans.filter(l => l.sid === sid).sort((a,b) => b.createdAt - a.createdAt);
+  const opts = db.shareholders.map(x =>
+    `<option value="${x.id}" ${x.id === sid ? 'selected' : ''}>${esc(x.name)}</option>`
+  ).join('');
+
+  const approvedLoans = loans.filter(l => l.status === 'approved');
+  const totalAmt = approvedLoans.reduce((a,l) => a + (Number(l.amount)||0), 0);
+  const totalPaid = approvedLoans.reduce((a,l) => a + loanTotalPaid(l), 0);
+  const totalPending = approvedLoans.reduce((a,l) => a + loanTotalPending(l), 0);
+  const totalRemain = approvedLoans.reduce((a,l) => a + loanRemaining(l), 0);
+
+  let loansHtml = '';
+  if (!loans.length){
+    loansHtml = '<div class="card"><p class="empty">این سهامدار وامی ندارد.</p></div>';
+  } else {
+    loansHtml = loans.map(l => {
+      ensureInstallments(l);
+      const paid = loanTotalPaid(l);
+      const pending = loanTotalPending(l);
+      const remain = loanRemaining(l);
+      const fullyPaid = isLoanFullyPaid(l);
+
+      let instHtml = '';
+      if (l.status === 'approved' && l.installmentsList && l.installmentsList.length){
+        const instRows = l.installmentsList.map(ins => {
+          const pendingDep = db.deposits.find(d => d.loanId === l.id && d.status === 'pending' && getDepositInstallmentNos(d).includes(ins.no));
+          return `<tr>
+            <td class="num">${toFa(ins.no)}</td>
+            <td>${jStr(ins.due)}</td>
+            <td class="num">${amtCell(ins.amount)}</td>
+            <td>${
+              ins.paid ? '<span class="st approved">پرداخت شده</span>' :
+              pendingDep ? '<span class="st pending">در انتظار تایید</span>' :
+              installmentStatusBadge(ins)
+            }</td>
+          </tr>`;
+        }).join('');
+        instHtml = `<div class="table-wrap" style="margin-top:10px"><table>
+          <thead><tr><th class="num">قسط</th><th>سررسید</th><th class="num">مبلغ</th><th>وضعیت</th></tr></thead>
+          <tbody>${instRows}</tbody>
+        </table></div>`;
+      }
+
+      const loanPayments = db.deposits
+        .filter(d => d.loanId === l.id)
+        .sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
+      let payHtml = '';
+      if (loanPayments.length){
+        const payRows = loanPayments.map(d => {
+          const nos = getDepositInstallmentNos(d);
+          return `<tr>
+            <td class="num">${nosToText(nos)}</td>
+            <td class="num">${amtCell(d.amount)}</td>
+            <td>${jStr(d)}</td>
+            <td>${esc(d.docNo)}</td>
+            <td>${statusBadge(d.status)}</td>
+          </tr>`;
+        }).join('');
+        payHtml = `<div class="table-wrap" style="margin-top:10px"><table>
+          <thead><tr><th>اقساط</th><th class="num">مبلغ</th><th>تاریخ</th><th>سند</th><th>وضعیت</th></tr></thead>
+          <tbody>${payRows}</tbody>
+        </table></div>`;
+      } else {
+        payHtml = '<p class="empty" style="padding:10px">هنوز پرداختی برای این وام ثبت نشده است.</p>';
+      }
+
+      return `
+        <div class="card">
+          <h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            ${loanTypeBadge(l.type)}
+            ${statusBadge(l.status)}
+            ${l.settled ? '<span class="st approved">تسویه شده</span>' : ''}
+            <span class="muted" style="font-weight:normal;font-size:12px">تاریخ درخواست: ${jStr(l.requestDate)}</span>
+          </h2>
+          <div class="stats">
+            ${stat('مبلغ وام', `${money(l.amount)} ریال`, rialWords(l.amount))}
+            ${stat('پرداخت‌شده', `${money(paid)} ریال`, rialWords(paid))}
+            ${stat('در انتظار تایید', `${money(pending)} ریال`, rialWords(pending))}
+            ${stat('مانده', `${money(remain)} ریال`, rialWords(remain))}
+          </div>
+          ${l.status === 'approved' ? `
+            <p class="muted" style="font-size:12.5px;line-height:1.9">
+              تعداد اقساط: <b>${toFa(l.installments)}</b> — مبلغ هر قسط (پایه): <b>${amtMsg(l.installmentAmount)}</b><br>
+              تاریخ اولین قسط: <b>${jStr(l.firstDate)}</b> — تاریخ آخرین قسط: <b>${jStr(l.lastDate)}</b><br>
+              ${l.desc ? `توضیحات: ${esc(l.desc)}` : ''}
+            </p>
+            ${instHtml}
+            <h3 style="font-size:13px;color:var(--muted);margin:14px 0 4px">پرداخت‌های ثبت‌شده برای این وام</h3>
+            ${payHtml}
+          ` : `<p class="muted" style="font-size:12.5px">${l.desc ? `توضیحات: ${esc(l.desc)}` : 'در انتظار بررسی حسابدار.'}</p>`}
+        </div>`;
+    }).join('');
+  }
+
+  return `
+    <div class="card">
+      <h2>گزارش ریز وام سهامدار</h2>
+      <label>انتخاب سهامدار
+        <select onchange="loanDetailSid=this.value;render()">${opts}</select>
+      </label>
+      <div class="stats" style="margin-top:14px">
+        ${stat('تعداد وام‌ها', `${toFa(loans.length)} مورد`, '')}
+        ${stat('مجموع وام‌های تاییدشده', `${money(totalAmt)} ریال`, rialWords(totalAmt))}
+        ${stat('مجموع پرداخت‌شده', `${money(totalPaid)} ریال`, rialWords(totalPaid))}
+        ${stat('مانده کل', `${money(totalRemain)} ریال`, rialWords(totalRemain))}
+      </div>
+    </div>
+    ${loansHtml}
+  `;
+}
+
+/* ---------- همه واریزی‌ها ---------- */
+function panelAllDeposits(){
+  let list=db.deposits.filter(d=>!d.loanId);
+  if(allFlt.status!=='all') list=list.filter(d=>d.status===allFlt.status);
+  if(allFlt.sid!=='all')    list=list.filter(d=>d.sid===allFlt.sid);
+  list.sort(byDateDesc);
+  const stOpts=[['all','همه وضعیت‌ها'],['pending','در انتظار تایید'],['approved','تایید شده'],['rejected','رد شده']]
+    .map(([v,l])=>`<option value="${v}" ${allFlt.status===v?'selected':''}>${l}</option>`).join('');
+  const shOpts=`<option value="all" ${allFlt.sid==='all'?'selected':''}>همه سهامداران</option>`+
+    db.shareholders.map(s=>`<option value="${s.id}" ${allFlt.sid===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+  return `<div class="card">
+    <h2>همه واریزی‌ها</h2>
+    <div class="row-flex" style="margin-bottom:14px">
+      <label>وضعیت<select onchange="allFlt.status=this.value;render()">${stOpts}</select></label>
+      <label>سهامدار<select onchange="allFlt.sid=this.value;render()">${shOpts}</select></label>
+      <label>جمع نتایج<span class="value" style="display:block;margin-top:8px;font-weight:bold">${money(sum(list))} ریال — ${toFa(list.length)} مورد</span></label>
+    </div>
+    ${depositsTable(list, 'accountant')}
+  </div>`;
+}
+
+/* ---------- جدول واریزی‌ها ---------- */
+function depositsTable(list, mode){
+  if(!list.length) return `<p class="empty">موردی برای نمایش وجود ندارد.</p>`;
+  const showActions = mode==='accountant' || mode==='shareholder';
+  const rows=list.map(d=>{
+    let act='';
+    if(mode==='accountant'){
+      if(d.status==='pending') act=`<button class="mini ok" onclick="approveDeposit('${d.id}')">تایید</button> <button class="mini warn" onclick="requestEditDeposit('${d.id}')">درخواست ویرایش</button>`;
+      else if(d.status==='approved') act=`<button class="mini warn" onclick="requestEditDeposit('${d.id}')">درخواست ویرایش</button>`;
+      else act='—';
+    } else if(mode==='shareholder'){
+      if(d.status==='pending') act=`<button class="mini" onclick="editDeposit('${d.id}')">ویرایش</button>`;
+      else act='—';
+    }
+    return `<tr>
+      <td>${esc(shName(d.sid))}</td>
+      <td class="num">${amtCell(d.amount)}</td>
+      <td>${jStr(d)}</td>
+      <td>${esc(d.docNo)}</td>
+      <td class="desc">${esc(d.desc||'—')}</td>
+      <td>${statusBadge(d.status)}</td>
+      ${showActions?`<td>${act}</td>`:''}
+    </tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>سهامدار</th><th class="num">مبلغ</th><th>تاریخ</th><th>شماره سند</th><th>توضیحات</th><th>وضعیت</th>
+      ${showActions?'<th>عملیات</th>':''}
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+/* ---------- گزارش کلی واریزی ---------- */
+function panelSummary(){
+  const cur=todayJ().jy;
+  const years=[...new Set(db.deposits.filter(d=>d.status==='approved').map(d=>d.jy))];
+  if(!years.includes(cur)) years.push(cur);
+  years.sort((a,b)=>b-a);
+  const yOpts=`<option value="all" ${flt.year==='all'?'selected':''}>همه سال‌ها</option>`+
+    years.map(y=>`<option value="${y}" ${flt.year===String(y)?'selected':''}>${toFa(y)}</option>`).join('');
+  const mOpts=`<option value="all" ${flt.month==='all'?'selected':''}>همه ماه‌ها</option>`+
+    MONTHS.map((m,i)=>`<option value="${i+1}" ${flt.month===String(i+1)?'selected':''}>${m}</option>`).join('');
+
+  const rows=db.shareholders.map((s,i)=>{
+    const ds=db.deposits.filter(d=>d.sid===s.id&&d.status==='approved'&&inPeriod(d)&&!d.loanId);
+    const total=sum(ds);
+    const last=ds.slice().sort(byDateDesc)[0];
+    return `<tr>
+      <td class="num">${toFa(i+1)}</td>
+      <td>${esc(s.name)}</td>
+      <td class="num">${toFa(ds.length)}</td>
+      <td class="num">${amtCell(total)}</td>
+      <td>${last?jStr(last):'—'}</td>
+      <td><button class="mini" onclick="detailSid='${s.id}';setTab('detail')">ریز</button></td>
+    </tr>`;
+  }).join('');
+
+  const totalAll=sum(db.deposits.filter(d=>d.status==='approved'&&inPeriod(d)&&!d.loanId));
+
+  const yForMonth = flt.year==='all' ? cur : Number(flt.year);
+  const monthRows=MONTHS.map((m,i)=>{
+    const ds=db.deposits.filter(d=>d.status==='approved'&&d.jy===yForMonth&&d.jm===i+1&&!d.loanId);
+    return `<tr><td>${m} ${toFa(yForMonth)}</td><td class="num">${toFa(ds.length)}</td><td class="num">${money(sum(ds))}</td></tr>`;
+  }).join('');
+  const monthTotal=sum(db.deposits.filter(d=>d.status==='approved'&&d.jy===yForMonth&&!d.loanId));
+
+  const yearRows=years.map(y=>{
+    const ds=db.deposits.filter(d=>d.status==='approved'&&d.jy===y&&!d.loanId);
+    return `<tr><td>${toFa(y)}</td><td class="num">${toFa(ds.length)}</td><td class="num">${money(sum(ds))}</td></tr>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <h2>گزارش کلی موجودی سهامداران</h2>
+    <div class="row-flex" style="margin-bottom:14px">
+      <label>سال<select onchange="flt.year=this.value;render()">${yOpts}</select></label>
+      <label>ماه<select onchange="flt.month=this.value;render()">${mOpts}</select></label>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th class="num">#</th><th>نام سهامدار</th><th class="num">تعداد واریزی</th><th class="num">جمع واریزی</th><th>آخرین واریزی</th><th>عملیات</th></tr></thead>
+      <tbody>
+        ${rows||`<tr><td colspan="6" class="empty">سهامدارای وجود ندارد</td></tr>`}
+        <tr class="total"><td colspan="3">موجودی کل سهام</td><td class="num">${money(totalAll)} ریال<span class="amt-sub">${rialWords(totalAll)}</span></td><td colspan="2"></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>گزارش ماهانه سال ${toFa(yForMonth)}</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ماه</th><th class="num">تعداد واریزی</th><th class="num">جمع</th></tr></thead>
+      <tbody>${monthRows}
+        <tr class="total"><td>جمع سال ${toFa(yForMonth)}</td><td class="num">—</td><td class="num">${money(monthTotal)} ریال<span class="amt-sub">${rialWords(monthTotal)}</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>گزارش سالانه</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>سال</th><th class="num">تعداد واریزی</th><th class="num">جمع</th></tr></thead>
+      <tbody>${yearRows||`<tr><td colspan="3" class="empty">داده‌ای ثبت نشده است</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+
+/* ---------- گزارش ریز واریزی ---------- */
+function panelDetail(){
+  if(!db.shareholders.length) return `<div class="card"><p class="empty">سهامدارای ثبت نشده است.</p></div>`;
+  let sid=detailSid;
+  if(!sid||!db.shareholders.some(s=>s.id===sid)) sid=db.shareholders[0].id;
+  detailSid=sid;
+  const s=db.shareholders.find(x=>x.id===sid);
+  const all=db.deposits.filter(d=>d.sid===sid&&!d.loanId).sort(byDateDesc);
+  const approved=all.filter(d=>d.status==='approved');
+  const pending=all.filter(d=>d.status==='pending');
+  const myLoans=db.loans.filter(l=>l.sid===sid).sort((a,b)=>b.createdAt-a.createdAt);
+
+  const opts=db.shareholders.map(x=>`<option value="${x.id}" ${x.id===sid?'selected':''}>${esc(x.name)}</option>`).join('');
+  const noteList=db.notes.filter(n=>n.sid===sid||n.sid==='all').sort((a,b)=>b.at-a.at);
+
+  return `
+  <div class="card">
+    <h2>گزارش ریز سهامدار</h2>
+    <label>انتخاب سهامدار
+      <select onchange="detailSid=this.value;render()">${opts}</select>
+    </label>
+    <div class="stats" style="margin-top:14px">
+      ${stat('موجودی تاییدشده', `${money(sum(approved))} ریال`, rialWords(sum(approved)))}
+      ${stat('در انتظار تایید', `${toFa(pending.length)} مورد — ${money(sum(pending))} ریال`, rialWords(sum(pending)))}
+      ${stat('تعداد واریزی تاییدشده', toFa(approved.length), '')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ریز واریزی‌های ${esc(s?s.name:'')}</h2>
+    ${depositsTable(all, session.role==='accountant'?'accountant':'view')}
+  </div>
+
+  <div class="card">
+    <h2>وام‌های ${esc(s?s.name:'')}</h2>
+    ${myLoans.length ? myLoans.map(l=>{
+      ensureInstallments(l);
+      const paid = loanTotalPaid(l);
+      const pending = loanTotalPending(l);
+      const remain = loanRemaining(l);
+      return `
+      <div class="note">
+        <div class="note-head">
+          ${loanTypeBadge(l.type)}
+          <span class="muted">${jStr(l.requestDate)}</span>
+          ${statusBadge(l.status)}
+          ${l.settled?'<span class="st approved">تسویه شده</span>':''}
+        </div>
+        <div class="note-body">
+          مبلغ وام: <b>${amtMsg(l.amount)}</b><br>
+          تعداد اقساط: <b>${toFa(l.installments)}</b> — مبلغ هر قسط (پایه): <b>${amtMsg(l.installmentAmount)}</b><br>
+          ${l.status==='approved'?`
+            پرداخت‌شده: <b>${amtMsg(paid)}</b> — در انتظار: <b>${amtMsg(pending)}</b> — مانده: <b>${amtMsg(remain)}</b><br>
+            تاریخ اولین قسط: <b>${jStr(l.firstDate)}</b> — تاریخ آخرین قسط: <b>${jStr(l.lastDate)}</b>
+          `:'تاریخ‌های اقساط پس از تایید حسابدار تعیین می‌شود.'}
+          ${l.desc?`<br>توضیحات: ${esc(l.desc)}`:''}
+        </div>
+      </div>`;
+    }).join('') : `<p class="empty">وامی ثبت نشده است.</p>`}
+  </div>
+
+  <div class="card">
+    <h2>یادداشت‌های مرتبط</h2>
+    ${noteList.length? noteList.map(n=>`
+      <div class="note">
+        <div class="note-head">
+          <span class="st">${n.sid==='all'?'همه سهامداران':'اختصاصی'}</span>
+          <span class="muted">${jStr(n)}</span>
+        </div>
+        <div class="note-body">${esc(n.text)}</div>
+      </div>`).join('') : `<p class="empty">یادداشتی وجود ندارد.</p>`}
+  </div>`;
+}
+
+/* ---------- درخواست وام سهامدار ---------- */
+function panelMyLoans(){
+  const mine = db.loans.filter(l=>l.sid===session.id).sort((a,b)=>b.createdAt-a.createdAt);
+  const approved = mine.filter(l=>l.status==='approved');
+  const pending = mine.filter(l=>l.status==='pending');
+  const totalApproved = approved.reduce((a,l)=>a+(Number(l.amount)||0),0);
+
+  let editingLoan = null;
+  if(editingLoanId){
+    editingLoan = db.loans.find(l=>l.id===editingLoanId && l.sid===session.id && l.status==='pending');
+    if(!editingLoan) editingLoanId = null;
+  }
+
+  const blockedNormal    = hasBlockingLoanOfType(session.id, 'normal', editingLoanId || undefined);
+  const blockedMarriage  = hasBlockingLoanOfType(session.id, 'marriage', editingLoanId || undefined);
+  const blockedEmergency = hasBlockingLoanOfType(session.id, 'emergency', editingLoanId || undefined);
+  const allBlocked = !editingLoan && blockedNormal && blockedMarriage && blockedEmergency;
+
+  let formHtml = '';
+  if(editingLoan){
+    formHtml = `
+    <div class="card">
+      <h2>ویرایش درخواست وام</h2>
+      <div class="flash info">در حال ویرایش درخواست وام. پس از ذخیره، مجدداً به حسابدار ارسال می‌شود.</div>
+      <div class="form-grid">
+        <label>نوع وام
+          <select id="ln-type">
+            <option value="normal" ${editingLoan.type==='normal'?'selected':''}>عادی</option>
+            <option value="marriage" ${editingLoan.type==='marriage'?'selected':''}>ازدواجی</option>
+            <option value="emergency" ${editingLoan.type==='emergency'?'selected':''}>اضطراری</option>
+          </select>
+        </label>
+        <label>مبلغ درخواستی (ریال)
+          <input id="ln-amount" inputmode="numeric" placeholder="مثلاً ۵۰٬۰۰۰٬۰۰۰" value="${toFa(editingLoan.amount.toLocaleString('en-US'))}" oninput="fmtMoney(this);loanPreview()" dir="ltr" style="text-align:left">
+        </label>
+        <label>تعداد اقساط (۱ تا ۶۰)
+          <input id="ln-inst" inputmode="numeric" maxlength="2" placeholder="بین ۱ تا ۶۰" value="${toFa(editingLoan.installments)}" oninput="loanPreview()" dir="ltr" style="text-align:left">
+        </label>
+        <label class="full">توضیحات (اختیاری)
+          <input id="ln-desc" placeholder="اختیاری" value="${esc(editingLoan.desc||'')}">
+        </label>
+      </div>
+      <div id="ln-preview" class="note-body" style="margin:10px 0;color:var(--muted)"></div>
+      <button class="btn primary" onclick="submitLoan()">ذخیره تغییرات</button>
+      <button class="btn ghost" onclick="cancelEditLoan()" style="margin-right:8px">انصراف</button>
+    </div>`;
+  } else if(allBlocked){
+    const blockLines = [];
+    db.loans.filter(l=>l.sid===session.id && (l.status==='pending' || (l.status==='approved' && !l.settled))).forEach(l=>{
+      let extra = '';
+      if (l.status === 'approved'){
+        ensureInstallments(l);
+        const paid = loanTotalPaid(l);
+        const remain = loanRemaining(l);
+        extra = ` — پرداخت‌شده: ${amtMsg(paid)} — مانده: ${amtMsg(remain)}`;
+      } else {
+        extra = ' — در انتظار بررسی حسابدار';
+      }
+      blockLines.push(`• وام ${loanTypeLabel(l.type)} به مبلغ ${amtMsg(l.amount)}${extra}`);
+    });
+    formHtml = `
+    <div class="card">
+      <h2>درخواست وام جدید</h2>
+      <div class="flash error">
+        شما در حال حاضر برای هر سه نوع وام (عادی، ازدواجی، اضطراری) یک وام فعال یا در انتظار بررسی دارید.<br>
+        تا زمانی که وام فعلی تسویه نشود (پرداخت کامل + تایید تسویه توسط حسابدار) یا درخواست در انتظار تعیین تکلیف نشود، امکان ثبت درخواست جدید از همان نوع وجود ندارد.<br><br>
+        ${blockLines.join('<br>')}
+      </div>
+    </div>`;
+  } else {
+    formHtml = `
+    <div class="card">
+      <h2>درخواست وام جدید</h2>
+      <p class="muted" style="font-size:12px;line-height:1.9;margin:0 0 10px">
+        شما می‌توانید از هر نوع وام (عادی، ازدواجی، اضطراری) همزمان یک درخواست فعال داشته باشید. انواع مسدودشده با راهنمایی مشخص شده‌اند.
+      </p>
+      <div class="form-grid">
+        <label>نوع وام
+          <select id="ln-type">
+            <option value="normal" ${blockedNormal?'disabled':''}>عادی${blockedNormal?' (شما وام عادی فعال/در انتظار دارید)':''}</option>
+            <option value="marriage" ${blockedMarriage?'disabled':''}>ازدواجی${blockedMarriage?' (شما وام ازدواجی فعال/در انتظار دارید)':''}</option>
+            <option value="emergency" ${blockedEmergency?'disabled':''}>اضطراری${blockedEmergency?' (شما وام اضطراری فعال/در انتظار دارید)':''}</option>
+          </select>
+        </label>
+        <label>مبلغ درخواستی (ریال)
+          <input id="ln-amount" inputmode="numeric" placeholder="مثلاً ۵۰٬۰۰۰٬۰۰۰" oninput="fmtMoney(this);loanPreview()" dir="ltr" style="text-align:left">
+        </label>
+        <label>تعداد اقساط (۱ تا ۶۰)
+          <input id="ln-inst" inputmode="numeric" maxlength="2" placeholder="بین ۱ تا ۶۰" oninput="loanPreview()" dir="ltr" style="text-align:left">
+        </label>
+        <label class="full">توضیحات (اختیاری)
+          <input id="ln-desc" placeholder="اختیاری">
+        </label>
+      </div>
+      <div id="ln-preview" class="note-body" style="margin:10px 0;color:var(--muted)">مبلغ و تعداد اقساط (۱ تا ۶۰) را وارد کنید.</div>
+      <button class="btn primary" onclick="submitLoan()">ارسال درخواست وام</button>
+      <p class="muted" style="font-size:11.5px;margin-top:8px">⚠️ تاریخ‌های اقساط (اولین قسط = یک ماه بعد از تایید حسابدار) توسط حسابدار تعیین می‌شود.</p>
+    </div>`;
+  }
+
+  let listHtml = '';
+  if(mine.length === 0){
+    listHtml = '<p class="empty">هنوز وامی درخواست نشده است.</p>';
+  } else {
+    listHtml = mine.map(l=>{
+      ensureInstallments(l);
+      const paid = loanTotalPaid(l);
+      const pendingAmt = loanTotalPending(l);
+      const remain = loanRemaining(l);
+      const canEdit = l.status === 'pending';
+      return `<div class="note">
+        <div class="note-head">
+          ${loanTypeBadge(l.type)}
+          <span class="muted">${jStr(l.requestDate)}</span>
+          ${statusBadge(l.status)}
+          ${l.settled?'<span class="st approved">تسویه شده</span>':''}
+        </div>
+        <div class="note-body">
+          مبلغ وام: <b>${amtMsg(l.amount)}</b><br>
+          تعداد اقساط: <b>${toFa(l.installments)}</b><br>
+          مبلغ هر قسط (پایه): <b>${amtMsg(l.installmentAmount)}</b><br>
+          ${l.status==='approved'?`
+            پرداخت‌شده: <b>${amtMsg(paid)}</b> — در انتظار: <b>${amtMsg(pendingAmt)}</b> — مانده: <b>${amtMsg(remain)}</b><br>
+            تاریخ اولین قسط: <b>${jStr(l.firstDate)}</b> — تاریخ آخرین قسط: <b>${jStr(l.lastDate)}</b>
+          `:'تاریخ‌های اقساط پس از تایید حسابدار تعیین می‌شود.'}
+          ${l.desc?`<br>توضیحات: ${esc(l.desc)}`:''}
+        </div>
+        ${canEdit?`<div style="margin-top:8px">
+          <button class="mini warn" onclick="editLoanRequest('${l.id}')">ویرایش</button>
+          <button class="mini danger" onclick="deleteLoanRequest('${l.id}')">حذف</button>
+        </div>`:''}
+      </div>`;
+    }).join('');
+  }
+
+  return `
+  <div class="stats">
+    ${stat('وام‌های تاییدشده', `${money(totalApproved)} ریال`, rialWords(totalApproved))}
+    ${stat('درخواست‌های در انتظار', `${toFa(pending.length)} مورد`, '')}
+    ${stat('تعداد کل درخواست‌ها', toFa(mine.length), '')}
+  </div>
+  ${formHtml}
+  <div class="card">
+    <h2>وام‌های من</h2>
+    ${listHtml}
+  </div>`;
+}
+function loanPreview(){
+  const amt = parseMoney(document.getElementById('ln-amount').value);
+  const rawInst = document.getElementById('ln-inst').value;
+  const el = document.getElementById('ln-preview');
+  if(!el) return;
+  el.style.color = '';
+  el.style.direction = '';
+
+  const instCheck = validateInstallments(rawInst);
+  if(rawInst.trim() !== '' && !instCheck.ok){
+    el.textContent = '⚠️ ' + instCheck.msg;
+    el.style.color = 'var(--err)';
+    return;
+  }
+  if(amt <= 0 || !instCheck.ok){
+    el.textContent = 'مبلغ و تعداد اقساط (۱ تا ۶۰) را وارد کنید.';
+    el.style.color = 'var(--muted)';
+    return;
+  }
+  const pool = availablePool();
+  if(pool <= 0){
+    el.textContent = `⚠️ موجودی قابل تخصیص صندوق صفر است. امکان ثبت درخواست وام جدید وجود ندارد.`;
+    el.style.color = 'var(--err)';
+    return;
+  }
+  if(amt > pool){
+    el.textContent = `⚠️ مبلغ درخواستی (${amtMsg(amt)}) بیشتر از موجودی قابل تخصیص صندوق (${amtMsg(pool)}) است.`;
+    el.style.color = 'var(--err)';
+    return;
+  }
+  const per = Math.floor(amt/instCheck.value);
+  el.textContent = `مبلغ هر قسط: حدود ${amtMsg(per)} — تعداد اقساط: ${toFa(instCheck.value)}`;
+  el.style.color = 'var(--muted)';
+}
+function submitLoan(){
+  const type = document.getElementById('ln-type').value;
+  const amount = parseMoney(document.getElementById('ln-amount').value);
+  const rawInst = document.getElementById('ln-inst').value;
+  const desc = (document.getElementById('ln-desc').value||'').trim();
+
+  if(!amount || amount<=0){ flash={type:'error',text:'مبلغ معتبر وارد کنید'}; render(); return; }
+  const instCheck = validateInstallments(rawInst);
+  if(!instCheck.ok){ flash={type:'error',text:instCheck.msg}; render(); return; }
+  const inst = instCheck.value;
+  const installmentAmount = Math.floor(amount/inst);
+
+  const pool = availablePool();
+  if(pool <= 0){
+    flash={type:'error',text:`در حال حاضر موجودی قابل تخصیص صندوق صفر است. امکان ثبت درخواست وام جدید وجود ندارد.`};
+    render(); return;
+  }
+  if(amount > pool){
+    flash={type:'error',text:`مبلغ درخواستی (${amtMsg(amount)}) بیشتر از موجودی قابل تخصیص صندوق (${amtMsg(pool)}) است. لطفاً مبلغ کمتری درخواست کنید.`};
+    render(); return;
+  }
+
+  const t = todayJ();
+
+  if(editingLoanId){
+    const l = db.loans.find(x=>x.id===editingLoanId);
+    if(!l || l.status!=='pending' || l.sid!==session.id){
+      flash={type:'error',text:'این درخواست قابل ویرایش نیست'};
+      editingLoanId=null; render(); return;
+    }
+    if (hasBlockingLoanOfType(session.id, type, editingLoanId)){
+      flash={type:'error',text:`شما در حال حاضر وام ${loanTypeLabel(type)} فعال یا در انتظار بررسی دیگری دارید.`};
+      render(); return;
+    }
+    l.type = type; l.amount = amount; l.installments = inst;
+    l.installmentAmount = installmentAmount; l.desc = desc;
+    editingLoanId = null;
+    saveDB();
+    flash={type:'ok',text:'درخواست وام ویرایش شد و مجدداً برای بررسی ارسال گردید.'};
+    render(); return;
+  }
+
+  if (hasBlockingLoanOfType(session.id, type)){
+    const activeLoan = db.loans.find(l => l.sid === session.id && l.type === type &&
+      (l.status === 'pending' || (l.status === 'approved' && !l.settled)));
+    let detail = '';
+    if (activeLoan){
+      if (activeLoan.status === 'pending'){
+        detail = `درخواست وام ${loanTypeLabel(type)} شما به مبلغ ${amtMsg(activeLoan.amount)} هنوز در انتظار بررسی حسابدار است.`;
+      } else {
+        ensureInstallments(activeLoan);
+        detail = `وام ${loanTypeLabel(type)} فعال شما به مبلغ ${amtMsg(activeLoan.amount)} هنوز تسویه نشده. پرداخت‌شده: ${amtMsg(loanTotalPaid(activeLoan))} — مانده: ${amtMsg(loanRemaining(activeLoan))}`;
+      }
+    }
+    flash={type:'error',text:`امکان ثبت درخواست وام ${loanTypeLabel(type)} جدید وجود ندارد. ${detail}`};
+    render(); return;
+  }
+
+  db.loans.push({
+    id:uid('l'), sid:session.id, type, amount, installments:inst,
+    installmentAmount, requestDate:t, createdAt:Date.now(), approvedAt:null,
+    status:'pending', desc, installmentsList:null,
+    settled:false
+  });
+  saveDB();
+  flash={type:'ok',text:'درخواست وام ثبت شد و برای بررسی به حسابدار ارسال گردید.'};
+  render();
+}
+function editLoanRequest(id){
+  const l = db.loans.find(x=>x.id===id);
+  if(!l || l.sid!==session.id || l.status!=='pending') return;
+  editingLoanId = id;
+  render();
+}
+function cancelEditLoan(){ editingLoanId=null; render(); }
+function deleteLoanRequest(id){
+  const l = db.loans.find(x=>x.id===id);
+  if(!l || l.sid!==session.id || l.status!=='pending') return;
+  openConfirmModal('حذف درخواست وام',
+    `آیا از حذف درخواست وام ${loanTypeLabel(l.type)} به مبلغ ${amtMsg(l.amount)} اطمینان دارید؟ این عمل قابل بازگشت نیست.`,
+    ()=>{
+      db.loans = db.loans.filter(x=>x.id!==id);
+      if(editingLoanId === id) editingLoanId = null;
+      saveDB();
+      flash={type:'ok',text:'درخواست وام حذف شد.'};
+      render();
+    });
+}
+
+/* ---------- پرداخت اقساط وام (سهامدار) ---------- */
+function panelLoanPaymentsShareholder(){
+  const myApprovedLoans = db.loans.filter(l=>l.sid===session.id && l.status==='approved');
+  myApprovedLoans.forEach(l=>ensureInstallments(l));
+  const myPayments = db.deposits.filter(d=>d.sid===session.id && d.loanId).sort(byDateDesc);
+  const pending = myPayments.filter(d=>d.status==='pending');
+  const approved = myPayments.filter(d=>d.status==='approved');
+
+  const loansWithUnpaid = myApprovedLoans.filter(l=>(l.installmentsList||[]).some(i=>!i.paid));
+
+  let formHtml = '';
+  if(!loansWithUnpaid.length){
+    formHtml = `<div class="card"><h2>پرداخت قسط وام</h2><p class="empty">وام تاییدشده‌ای با قسط پرداخت‌نشده وجود ندارد.</p></div>`;
+  } else {
+    const loanOpts = loansWithUnpaid.map(l => {
+      const remaining = loanRemaining(l);
+      const paid = loanTotalPaid(l);
+      return `<option value="${l.id}">${loanTypeLabel(l.type)} — مبلغ وام ${money(l.amount)} ریال — پرداخت‌شده ${money(paid)} ریال — مانده ${money(remaining)} ریال</option>`;
+    }).join('');
+    formHtml = `
+    <div class="card">
+      <h2>ثبت پرداخت قسط وام</h2>
+      <div class="flash info" style="font-size:12px">
+        می‌توانید یک یا چند قسط را همزمان انتخاب کنید. مبلغ به‌صورت خودکار برابر جمع اقساط انتخاب‌شده خواهد بود.
+      </div>
+      <label>انتخاب وام
+        <select id="lp-loan" onchange="updateLoanInstallments()">${loanOpts}</select>
+      </label>
+      <label>انتخاب قسط یا اقساط (چندتایی)
+        <div id="lp-installments-box" class="inst-grid"></div>
+      </label>
+      <label>مبلغ قابل پرداخت (ریال) — جمع اقساط انتخاب‌شده
+        <input id="lp-amount" readonly dir="ltr" style="text-align:left;background:#f8fafc;font-weight:bold">
+      </label>
+      <div class="form-grid">
+        <label>تاریخ پرداخت
+          <input id="lp-date" value="${toFa(`${todayJ().jy}/${String(todayJ().jm).padStart(2,'0')}/${String(todayJ().jd).padStart(2,'0')}`)}" placeholder="۱۴۰۳/۰۵/۱۲">
+        </label>
+        <label>شماره سند
+          <input id="lp-doc" placeholder="مثلاً ۱۲۳۴۵۶">
+        </label>
+      </div>
+      <label>توضیحات
+        <input id="lp-desc" placeholder="اختیاری">
+      </label>
+      <button class="btn primary" onclick="submitLoanPayment()">ثبت پرداخت</button>
+    </div>`;
+  }
+
+  const paymentsByLoan = {};
+  myPayments.forEach(d => {
+    if (!paymentsByLoan[d.loanId]) paymentsByLoan[d.loanId] = [];
+    paymentsByLoan[d.loanId].push(d);
+  });
+
+  let paymentsHtml = '';
+  Object.keys(paymentsByLoan).forEach(lid => {
+    const loan = db.loans.find(l => l.id === lid);
+    if (!loan) return;
+    const pays = paymentsByLoan[lid].sort((a, b) => (a.createdAt||0) - (b.createdAt||0));
+    const paidAmt = loanTotalPaid(loan);
+    const pendingAmt = loanTotalPending(loan);
+    const remaining = loanRemaining(loan);
+
+    const approvedSorted = pays.filter(d => d.status === 'approved').sort((a, b) => (a.approvedAt||0) - (b.approvedAt||0));
+    let cumulative = 0;
+    const runningRemaining = {};
+    approvedSorted.forEach(d => {
+      cumulative += Number(d.amount) || 0;
+      runningRemaining[d.id] = Math.max(0, (Number(loan.amount)||0) - cumulative);
+    });
+
+    const rows = pays.map(d => {
+      const nos = getDepositInstallmentNos(d);
+      const nosText = nos.length > 1 ? nos.map(toFa).join('، ') : toFa(nos[0] || '—');
+      let remainingCell = '—';
+      if (d.status === 'approved' && runningRemaining[d.id] !== undefined){
+        remainingCell = `${money(runningRemaining[d.id])} ریال`;
+      } else if (d.status === 'pending'){
+        const newRemaining = Math.max(0, (Number(loan.amount)||0) - (paidAmt + (Number(d.amount)||0)));
+        remainingCell = `پس از تایید: ${money(newRemaining)} ریال`;
+      }
+      return `<tr>
+        <td class="num">${nosText}</td>
+        <td class="num">${amtCell(d.amount)}</td>
+        <td>${jStr(d)}</td>
+        <td>${esc(d.docNo)}</td>
+        <td>${statusBadge(d.status)}</td>
+        <td class="num">${remainingCell}</td>
+      </tr>`;
+    }).join('');
+
+    paymentsHtml += `
+      <div class="note" style="padding:14px;background:#fff">
+        <div class="note-head">
+          ${loanTypeBadge(loan.type)}
+          <span class="muted">مبلغ وام: ${amtMsg(loan.amount)} — ${toFa(loan.installments)} قسط</span>
+          ${loan.settled ? '<span class="st approved">تسویه شده</span>' : (isLoanFullyPaid(loan) ? '<span class="st pending">آماده تسویه</span>' : '')}
+        </div>
+        <div class="stats" style="margin:10px 0">
+          ${stat('مبلغ وام', `${money(loan.amount)} ریال`, '')}
+          ${stat('پرداخت‌شده', `${money(paidAmt)} ریال`, '')}
+          ${stat('در انتظار تایید', `${money(pendingAmt)} ریال`, '')}
+          ${stat('مانده', `${money(remaining)} ریال`, '')}
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr>
+            <th class="num">اقساط</th><th class="num">مبلغ</th><th>تاریخ</th>
+            <th>سند</th><th>وضعیت</th><th class="num">مانده پس از این پرداخت</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+      </div>
+    `;
+  });
+
+  return `
+  <div class="stats">
+    ${stat('پرداخت‌های تاییدشده', `${money(sum(approved))} ریال`, rialWords(sum(approved)))}
+    ${stat('در انتظار تایید', `${toFa(pending.length)} مورد`, '')}
+    ${stat('وام‌های فعال', `${toFa(myApprovedLoans.filter(l => !l.settled).length)} مورد`, '')}
+  </div>
+  ${formHtml}
+  <div class="card">
+    <h2>پرداخت‌های اقساط من</h2>
+    ${paymentsHtml || '<p class="empty">هنوز پرداختی ثبت نشده است.</p>'}
+  </div>`;
+}
+
+/* ---------- توابع پرداخت اقساط (سهامدار) ---------- */
+function updateLoanInstallments(){
+  const sel = document.getElementById('lp-loan');
+  const box = document.getElementById('lp-installments-box');
+  const amtInput = document.getElementById('lp-amount');
+  if(!sel || !box) return;
+  const loan = db.loans.find(l=>l.id===sel.value);
+  if(!loan){ box.innerHTML=''; if(amtInput) amtInput.value=''; return; }
+  ensureInstallments(loan);
+  const blocked = paidOrPendingInstallments(loan.id);
+  const list = loan.installmentsList || [];
+  box.innerHTML = list.map(ins=>{
+    const isPaid = ins.paid;
+    const isPending = blocked.has(ins.no);
+    const disabled = isPaid || isPending;
+    return `<label class="inst-item ${disabled?'disabled':''}">
+      <input type="checkbox" value="${ins.no}" ${disabled?'disabled':''} onchange="onInstallmentToggle(this)">
+      <span>قسط ${toFa(ins.no)} — ${jStr(ins.due)} — ${money(ins.amount)} ریال${isPaid?' ✅':(isPending?' ⏳':'')}</span>
+    </label>`;
+  }).join('');
+  updateSelectedInstallmentsAmount();
+}
+function onInstallmentToggle(el){
+  const label = el.closest('.inst-item');
+  if(label) label.classList.toggle('checked', el.checked);
+  updateSelectedInstallmentsAmount();
+}
+function updateSelectedInstallmentsAmount(){
+  const box = document.getElementById('lp-installments-box');
+  const amtInput = document.getElementById('lp-amount');
+  if(!box || !amtInput) return;
+  const sel = document.getElementById('lp-loan');
+  const loan = sel ? db.loans.find(l=>l.id===sel.value) : null;
+  let total = 0;
+  box.querySelectorAll('input[type=checkbox]:checked').forEach(cb=>{
+    const no = Number(cb.value);
+    const ins = loan && loan.installmentsList ? loan.installmentsList.find(i=>i.no===no) : null;
+    if(ins) total += Number(ins.amount)||0;
+  });
+  amtInput.value = total ? toFa(total.toLocaleString('en-US')) : '';
+}
+function submitLoanPayment(){
+  const sel = document.getElementById('lp-loan');
+  const dateStr = document.getElementById('lp-date').value;
+  const docNo = (document.getElementById('lp-doc').value||'').trim();
+  const desc = (document.getElementById('lp-desc').value||'').trim();
+  if(!sel) return;
+  const loan = db.loans.find(l=>l.id===sel.value);
+  if(!loan){ flash={type:'error',text:'وام انتخاب نشده'}; render(); return; }
+  const box = document.getElementById('lp-installments-box');
+  const checked = box ? [...box.querySelectorAll('input[type=checkbox]:checked')].map(cb=>Number(cb.value)) : [];
+  if(!checked.length){ flash={type:'error',text:'حداقل یک قسط را انتخاب کنید'}; render(); return; }
+  const j = parseJ(dateStr);
+  if(!j){ flash={type:'error',text:'تاریخ را به شکل ۱۴۰۳/۰۵/۱۲ وارد کنید'}; render(); return; }
+  if(!docNo){ flash={type:'error',text:'شماره سند را وارد کنید'}; render(); return; }
+  const blocked = paidOrPendingInstallments(loan.id);
+  if(checked.some(no=>blocked.has(no))){ flash={type:'error',text:'بعضی اقساط انتخاب‌شده قبلاً پرداخت یا در انتظار تایید هستند'}; render(); return; }
+  let total = 0;
+  checked.forEach(no=>{
+    const ins = loan.installmentsList.find(i=>i.no===no);
+    if(ins) total += Number(ins.amount)||0;
+  });
+  if(total<=0){ flash={type:'error',text:'مبلغ نامعتبر'}; render(); return; }
+  db.deposits.push({
+    id:uid('d'), sid:session.id, loanId:loan.id, installmentNos:checked.sort((a,b)=>a-b),
+    amount:total, jy:j.jy, jm:j.jm, jd:j.jd, docNo, desc,
+    status:'pending', createdAt:Date.now(), approvedAt:null
+  });
+  saveDB();
+  flash={type:'ok',text:`پرداخت اقساط ${checked.map(toFa).join('، ')} ثبت شد و در انتظار تایید حسابدار است.`};
+  render();
+}
+
+/* ---------- پیام‌ها و یادداشت‌ها (بازسازی‌شده) ---------- */
+function panelMessages(){
+  const msgs = db.messages.filter(m=>m.sid===session.id).sort((a,b)=>b.at-a.at);
+  markMessagesRead(session.id);
+  return `<div class="card">
+    <h2>پیام‌های من (${toFa(msgs.length)})</h2>
+    ${msgs.length ? msgs.map(m=>`<div class="note">
+      <div class="note-head">
+        <span class="muted">${jStr(m)}</span>
+      </div>
+      <div class="note-body">${esc(m.text)}</div>
+    </div>`).join('') : '<p class="empty">پیامی وجود ندارد.</p>'}
+  </div>`;
+}
+function panelNotes(isStaff){
+  let notes = db.notes.slice().sort((a,b)=>b.at-a.at);
+  if(!isStaff){
+    notes = notes.filter(n => n.sid === session.id || n.sid === 'all');
+  }
+  let html = '';
+  if(isStaff){
+    const shOpts = `<option value="all" ${noteTarget==='all'?'selected':''}>همه سهامداران</option>`+
+      db.shareholders.map(s=>`<option value="${s.id}" ${noteTarget===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+    html += `<div class="card">
+      <h2>افزودن یادداشت جدید</h2>
+      <div class="form-grid">
+        <label>مخاطب
+          <select id="note-target">${shOpts}</select>
+        </label>
+        <label class="full">متن یادداشت
+          <textarea id="note-text" rows="3" placeholder="متن یادداشت..."></textarea>
+        </label>
+      </div>
+      <button class="btn primary" onclick="addNote()">ذخیره یادداشت</button>
+    </div>`;
+  }
+  html += `<div class="card">
+    <h2>یادداشت‌ها (${toFa(notes.length)})</h2>
+    ${notes.length ? notes.map(n=>`<div class="note">
+      <div class="note-head">
+        <span class="st">${n.sid==='all'?'همه سهامداران':esc(shName(n.sid))}</span>
+        <span class="muted">${jStr(n)}</span>
+        ${isStaff?`<button class="mini danger" onclick="deleteNote('${n.id}')">حذف</button>`:''}
+      </div>
+      <div class="note-body">${esc(n.text)}</div>
+    </div>`).join('') : '<p class="empty">یادداشتی وجود ندارد.</p>'}
+  </div>`;
+  return html;
+}
+function addNote(){
+  const targetEl = document.getElementById('note-target');
+  const textEl = document.getElementById('note-text');
+  if(!targetEl || !textEl) return;
+  const target = targetEl.value;
+  const text = (textEl.value||'').trim();
+  if(!text){ flash={type:'error',text:'متن یادداشت را وارد کنید'}; render(); return; }
+  const t = todayJ();
+  db.notes.push({id:uid('n'), sid:target, text, jy:t.jy, jm:t.jm, jd:t.jd, at:Date.now()});
+  saveDB(); flash={type:'ok',text:'یادداشت ذخیره شد'}; render();
+}
+function deleteNote(id){
+  db.notes = db.notes.filter(n=>n.id!==id);
+  saveDB(); flash={type:'ok',text:'یادداشت حذف شد'}; render();
+}
+
+/* ============================================================
+   راه‌اندازی اولیه
+   ============================================================ */
+db = loadDB();
+session = loadSession();
+if(session && !validSession(session)) session = null;
+render();
+</script>
+</body>
+</html>
